@@ -1,0 +1,155 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  image       String
+  bg          String?   @default("#f0fdf4")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id           Int         @id @default(autoincrement())
+  name         String
+  categoryId   Int?
+  category     Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categorySlug String
+  categoryName String
+  price        Float
+  priceDisplay String
+  rating       Float       @default(4.8)
+  reviews      Int         @default(0)
+  fresh        Boolean     @default(false)
+  image        String
+  bg           String?     @default("#f8f9fa")
+  description  String
+  unit         String      @default("1 kg")
+  origin       String      @default("Rwanda")
+  inStock      Boolean     @default(true)
+  stockCount   Int         @default(50)
+  featured     Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  orderItems   OrderItem[]
+
+  @@index([categorySlug])
+  @@index([categoryId])
+  @@index([featured])
+  @@index([fresh])
+  @@index([price])
+  @@index([createdAt])
+  @@index([categorySlug, createdAt])
+}
+
+model Order {
+  id              String           @id // e.g. "RW-89472615"
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  // Customer profile
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  address         String
+  city            String           @default("Kigali")
+  district        String           @default("Gasabo")
+  deliveryNote    String?
+  
+  // Financial breakdown
+  subtotal        Float
+  deliveryFee     Float            @default(0)
+  total           Float
+  
+  // Payment
+  paymentMethod   String           @default("momo")
+  paymentStatus   String           @default("Paid") // "Paid", "Pending Payment", "Cash on Delivery"
+  
+  // Order status
+  status          String           @default("Processing") // "Pending", "Confirmed", "Processing", "Out for Delivery", "Delivered", "Cancelled"
+  
+  // Relations
+  items           OrderItem[]
+  trackingUpdates TrackingUpdate[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@index([phone])
+  @@index([district])
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  price     Float
+  qty       Int
+  image     String
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model TrackingUpdate {
+  id          Int      @id @default(autoincrement())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  time        String
+  title       String
+  description String
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model ContactInquiry {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  subject   String   @default("order")
+  message   String
+  status    String   @default("New")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model NewsletterSubscriber {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  subscribedAt DateTime @default(now())
+}
+
+model AdminUser {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String?   @default("Rumwe360 Admin")
+  password     String
+  role         String    @default("admin")
+  resetCode    String?
+  resetToken   String?
+  resetExpires DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([resetToken])
+  @@index([resetCode])
+}
+
