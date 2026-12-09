@@ -37,8 +37,8 @@ export default function Footer() {
 
   return (
     <footer style={{ background: "#0e3d1a", color: "white" }}>
-      <div style={{ maxWidth: 1320, margin: "0 auto", padding: "64px 24px 40px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1.2fr", gap: 48, marginBottom: 48 }}>
+      <div className="rw-container" style={{ paddingTop: 48, paddingBottom: 32 }}>
+        <div className="rw-footer-grid">
           {/* Brand Info */}
           <div>
             <Link href="/" style={{ display: "inline-block", marginBottom: 16 }}>
@@ -71,7 +71,7 @@ export default function Footer() {
               </div>
             ) : (
               <div>
-                <form onSubmit={handleSub} style={{ display: "flex", gap: 8, maxWidth: 360 }}>
+                <form onSubmit={handleSub} style={{ display: "flex", gap: 8, maxWidth: 360, flexWrap: "wrap" }}>
                   <input
                     type="email"
                     id="newsletter-email"
@@ -81,7 +81,8 @@ export default function Footer() {
                     required
                     disabled={submitting}
                     style={{
-                      flex: 1,
+                      flex: "1 1 180px",
+                      minWidth: 0,
                       height: 42,
                       padding: "0 14px",
                       borderRadius: 8,
@@ -229,7 +230,7 @@ export default function Footer() {
           <p style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", margin: 0 }}>
             © {new Date().getFullYear()} Rumwe360 Fresh Market. All rights reserved. Made for Rwanda.
           </p>
-          <div style={{ display: "flex", gap: 24 }}>
+          <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
             {[
               { name: "About Us", href: "/about" },
               { name: "Help & FAQ", href: "/faq" },

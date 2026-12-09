@@ -17,18 +17,8 @@ export default function Navbar() {
 
   return (
     <nav style={{ background: "#1a5c2a", borderBottom: "1px solid #144820" }}>
-      <div
-        style={{
-          maxWidth: 1320,
-          margin: "0 auto",
-          padding: "0 24px",
-          height: 44,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", height: "100%", overflowX: "auto" }}>
+      <div className="rw-navbar-inner">
+        <div className="rw-navbar-links">
           {/* All Categories Link */}
           <Link
             href="/categories"
@@ -84,7 +74,7 @@ export default function Navbar() {
         </div>
 
         {/* Quick Contact & Info */}
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <div className="rw-navbar-contact">
           <span style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", fontWeight: 500 }}>
             Kigali Hub: <strong style={{ color: "#ffffff" }}>+250 788 123 456</strong>
           </span>

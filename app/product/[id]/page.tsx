@@ -115,7 +115,7 @@ export default function SingleProductPage() {
 
       {/* Breadcrumb */}
       <div style={{ background: "white", borderBottom: "1px solid #ebebeb" }}>
-        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#718096" }}>
+        <div className="rw-container" style={{ paddingTop: 14, paddingBottom: 14, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#718096", flexWrap: "wrap" }}>
           <Link href="/" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Home</Link>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
           <Link href="/shop" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Shop</Link>
@@ -126,35 +126,14 @@ export default function SingleProductPage() {
         </div>
       </div>
 
-      <main style={{ flex: 1, maxWidth: 1320, margin: "0 auto", padding: "36px 24px", width: "100%" }}>
+      <main className="rw-main">
         {/* Product Details Section */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: 18,
-            border: "1.5px solid #ebebeb",
-            padding: "36px",
-            display: "grid",
-            gridTemplateColumns: "1fr 1.2fr",
-            gap: 48,
-            marginBottom: 48,
-            boxShadow: "0 2px 8px rgba(0,0,0,0.02)",
-          }}
-        >
+        <div className="rw-product-detail-card">
           {/* Left Column: Image */}
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div
-              style={{
-                position: "relative",
-                background: product.bg || "#f8f9fa",
-                borderRadius: 16,
-                padding: "40px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: 400,
-                border: "1px solid #f0f0f0",
-              }}
+              className="rw-product-image-stage"
+              style={{ background: product.bg || "#f8f9fa" }}
             >
               {product.fresh && (
                 <span
@@ -216,7 +195,7 @@ export default function SingleProductPage() {
               />
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginTop: 18 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(105px, 1fr))", gap: 10, marginTop: 16 }}>
               {[
                 { title: "Direct Sourced", desc: product.origin },
                 { title: "Stock Status", desc: product.inStock ? "Available Today" : "Restocking" },
@@ -246,11 +225,11 @@ export default function SingleProductPage() {
               >
                 {product.category}
               </Link>
-              <h1 style={{ fontSize: 30, fontWeight: 800, color: "#1a1a1a", margin: "6px 0 10px 0", lineHeight: 1.25 }}>
+              <h1 className="rw-page-title" style={{ fontSize: 30, fontWeight: 800, color: "#1a1a1a", margin: "6px 0 10px 0", lineHeight: 1.25 }}>
                 {product.name}
               </h1>
 
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <StarRating rating={product.rating} />
                   <span style={{ fontSize: 13, fontWeight: 700, color: "#1a1a1a" }}>{product.rating}</span>
@@ -281,7 +260,7 @@ export default function SingleProductPage() {
             </p>
 
             {/* Quantity Selector & Add to Cart */}
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
               <div style={{ display: "flex", alignItems: "center", border: "1.5px solid #e2e8f0", borderRadius: 10, overflow: "hidden", background: "#f8f9fa" }}>
                 <button
                   type="button"
@@ -307,9 +286,9 @@ export default function SingleProductPage() {
                 id="single-page-add-to-cart"
                 onClick={handleAddToCart}
                 style={{
-                  flex: 1,
+                  flex: "1 1 160px",
                   height: 46,
-                  padding: "0 24px",
+                  padding: "0 20px",
                   background: added ? "#2d8a3e" : "#1a5c2a",
                   color: "white",
                   border: "none",
@@ -345,8 +324,9 @@ export default function SingleProductPage() {
                 id="single-page-buy-now"
                 onClick={handleBuyNow}
                 style={{
+                  flex: "1 1 130px",
                   height: 46,
-                  padding: "0 28px",
+                  padding: "0 24px",
                   background: "#84cc16",
                   color: "#1a1a1a",
                   border: "none",
@@ -394,8 +374,8 @@ export default function SingleProductPage() {
         </div>
 
         {/* Tabbed Specs & Details */}
-        <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px", marginBottom: 48 }}>
-          <div style={{ display: "flex", gap: 24, borderBottom: "1.5px solid #f0f0f0", marginBottom: 24 }}>
+        <div className="rw-card-pad" style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", marginBottom: 48 }}>
+          <div style={{ display: "flex", gap: 20, flexWrap: "wrap", borderBottom: "1.5px solid #f0f0f0", marginBottom: 24 }}>
             {[
               { id: "desc", label: "Full Description" },
               { id: "origin", label: "Farm Origin & Freshness" },
@@ -453,7 +433,7 @@ export default function SingleProductPage() {
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1a1a1a", marginBottom: 20 }}>
               Customers Also Bought
             </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 18 }}>
+            <div className="rw-product-grid">
               {relatedProducts.map((p) => (
                 <div
                   key={p.id}

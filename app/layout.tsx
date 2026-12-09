@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "./context/CartContext";
@@ -14,6 +14,12 @@ export const metadata: Metadata = {
   title: "Rumwe360 – Fresh Market | Quality Groceries Delivered",
   description:
     "Shop fresh produce, groceries, beverages, household essentials and more at Rumwe360. Quality products delivered to your door.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -27,17 +27,16 @@ export default function TrustBadges() {
         borderTop: "1px solid rgba(255,255,255,0.08)",
         borderBottom: "1px solid rgba(255,255,255,0.08)",
         color: "white",
-        padding: "40px 24px",
+        padding: "36px 0",
       }}
       aria-label="Customer Guarantees"
     >
       <div
+        className="rw-container"
         style={{
-          maxWidth: 1320,
-          margin: "0 auto",
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: 32,
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+          gap: 24,
         }}
       >
         {points.map((p, i) => (

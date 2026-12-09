@@ -12,6 +12,7 @@ export default function Header() {
   const [selectedCat, setSelectedCat] = useState("all");
   const [scrolled, setScrolled] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
   const accountRef = useRef<HTMLDivElement>(null);
 
@@ -52,18 +53,7 @@ export default function Header() {
         transition: "box-shadow 0.2s",
       }}
     >
-      <div
-        style={{
-          maxWidth: 1320,
-          margin: "0 auto",
-          padding: "0 24px",
-          height: 72,
-          display: "flex",
-          alignItems: "center",
-          gap: 20,
-          justifyContent: "space-between",
-        }}
-      >
+      <div className="rw-header-inner">
         {/* Brand Logo */}
         <Link href="/" style={{ flexShrink: 0, display: "flex", alignItems: "center" }}>
           <Image
@@ -72,6 +62,7 @@ export default function Header() {
             width={165}
             height={46}
             priority
+            className="rw-header-logo-img"
             style={{ objectFit: "contain", height: "auto" }}
           />
         </Link>
@@ -79,21 +70,11 @@ export default function Header() {
         {/* Search Bar with category dropdown, input, search button & cart-logo emblem */}
         <form
           onSubmit={handleSearch}
-          style={{
-            flex: 1,
-            maxWidth: 620,
-            display: "flex",
-            alignItems: "center",
-            position: "relative",
-            background: "#f8f9fa",
-            borderRadius: 10,
-            border: "1.5px solid #e2e8f0",
-            overflow: "hidden",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
-          }}
+          className="rw-header-search"
         >
           {/* Cart / Store Emblem Icon next to search categories */}
           <div
+            className="rw-header-emblem"
             style={{
               padding: "0 8px 0 12px",
               display: "flex",
@@ -116,6 +97,7 @@ export default function Header() {
 
           {/* Category Filter Select */}
           <select
+            className="rw-header-cat-select"
             value={selectedCat}
             onChange={(e) => setSelectedCat(e.target.value)}
             style={{
@@ -144,14 +126,15 @@ export default function Header() {
           <input
             type="search"
             id="search-input"
-            placeholder="Search fresh fruits, vegetables, milk, rice, coffee..."
+            placeholder="Search fresh fruits, milk, rice..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
               flex: 1,
+              minWidth: 0,
               height: 42,
-              paddingLeft: 14,
-              paddingRight: 10,
+              paddingLeft: 12,
+              paddingRight: 8,
               border: "none",
               fontSize: 13,
               outline: "none",
@@ -167,7 +150,7 @@ export default function Header() {
             id="search-btn"
             style={{
               height: 42,
-              padding: "0 18px",
+              padding: "0 16px",
               background: "#1a5c2a",
               color: "#ffffff",
               border: "none",
@@ -185,11 +168,12 @@ export default function Header() {
           </button>
         </form>
 
-        {/* Right Nav Actions: Track Order, Account, Cart */}
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
+        {/* Right Nav Actions: Track Order, Account, Cart, Mobile Menu */}
+        <div className="rw-header-actions">
           {/* Track Order */}
           <Link
             href="/track-order"
+            className="rw-desktop-only-action"
             style={{
               textDecoration: "none",
               fontSize: 13,
@@ -212,7 +196,7 @@ export default function Header() {
           </Link>
 
           {/* Account Dropdown */}
-          <div ref={accountRef} style={{ position: "relative" }}>
+          <div ref={accountRef} className="rw-desktop-only-action" style={{ position: "relative" }}>
             <button
               id="account-btn"
               onClick={() => setAccountOpen(!accountOpen)}
@@ -297,12 +281,12 @@ export default function Header() {
               fontWeight: 700,
               color: "#ffffff",
               background: "#1a5c2a",
-              padding: "8px 18px",
-              borderRadius: 6,
+              padding: "8px 14px",
+              borderRadius: 8,
               transition: "background 0.2s",
               display: "flex",
               alignItems: "center",
-              gap: 8,
+              gap: 6,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.background = "#144820")}
             onMouseLeave={(e) => (e.currentTarget.style.background = "#1a5c2a")}
@@ -321,8 +305,90 @@ export default function Header() {
               {cartCount}
             </span>
           </Link>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            className="rw-mobile-menu-btn"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+          >
+            {mobileMenuOpen ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Menu Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="rw-mobile-drawer"
+          style={{
+            borderTop: "1px solid #e2e8f0",
+            background: "#ffffff",
+            padding: "12px 16px 16px",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {[
+              { label: "Shop All Products", href: "/shop" },
+              { label: "Browse All Categories", href: "/categories" },
+              { label: "Track My Order", href: "/track-order" },
+              { label: "About Rumwe360", href: "/about" },
+              { label: "Help & FAQs", href: "/faq" },
+              { label: "Contact Support", href: "/contact" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 8,
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: "#1e293b",
+                  textDecoration: "none",
+                  background: "#f8fafc",
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{
+                marginTop: 4,
+                padding: "10px 12px",
+                borderRadius: 8,
+                fontSize: 14,
+                fontWeight: 700,
+                color: "#1a5c2a",
+                textDecoration: "none",
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+              }}
+            >
+              Admin Operations →
+            </Link>
+            <p style={{ fontSize: 12, color: "#64748b", margin: "8px 4px 0" }}>
+              Kigali Hub: <strong style={{ color: "#0f172a" }}>+250 788 123 456</strong>
+            </p>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

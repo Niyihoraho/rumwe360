@@ -214,6 +214,7 @@ function ShopContent() {
   const [priceRange, setPriceRange] = useState<"all" | "under2k" | "2k-5k" | "above5k">("all");
   const [freshOnly, setFreshOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -286,10 +287,10 @@ function ShopContent() {
   };
 
   return (
-    <div style={{ maxWidth: 1320, margin: "0 auto", padding: "32px 24px", width: "100%" }}>
+    <div className="rw-main">
       {/* Title */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 32, fontWeight: 800, color: "#1a1a1a", margin: "0 0 6px 0" }}>
+      <div style={{ marginBottom: 24 }}>
+        <h1 className="rw-page-title" style={{ fontSize: 32, fontWeight: 800, color: "#1a1a1a", margin: "0 0 6px 0" }}>
           All Products
         </h1>
         <p style={{ fontSize: 14, color: "#718096", margin: 0 }}>
@@ -297,19 +298,34 @@ function ShopContent() {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 32, alignItems: "start" }}>
+      {/* Mobile Filter Toggle Button */}
+      <button
+        type="button"
+        className="rw-mobile-filter-toggle"
+        onClick={() => setFiltersOpen((v) => !v)}
+        style={{
+          width: "100%",
+          alignItems: "center",
+          justifyContent: "space-between",
+          background: "white",
+          border: "1.5px solid #cbd5e1",
+          borderRadius: 12,
+          padding: "12px 16px",
+          marginBottom: 16,
+          fontSize: 14,
+          fontWeight: 700,
+          color: "#0f172a",
+          cursor: "pointer",
+          fontFamily: "inherit",
+        }}
+      >
+        <span>{filtersOpen ? "Hide Catalog Filters" : "Filter & Categories"}</span>
+        <span style={{ color: "#1a5c2a", fontSize: 13 }}>{filtersOpen ? "▲" : "▼"}</span>
+      </button>
+
+      <div className="rw-shop-layout">
         {/* Sidebar Filters */}
-        <aside
-          style={{
-            background: "white",
-            borderRadius: 16,
-            border: "1.5px solid #ebebeb",
-            padding: "24px",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
-            position: "sticky",
-            top: 96,
-          }}
-        >
+        <aside className={`rw-sidebar-sticky${filtersOpen ? "" : " rw-sidebar-collapsed"}`}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
             <h2 style={{ fontSize: 16, fontWeight: 800, color: "#1a1a1a", margin: 0 }}>Filters</h2>
             {(search || selectedCategory !== "all" || priceRange !== "all" || freshOnly) && (
@@ -562,14 +578,7 @@ function ShopContent() {
             </div>
           ) : (
             <>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
-                  gap: 20,
-                  marginBottom: 32,
-                }}
-              >
+              <div className="rw-product-grid" style={{ marginBottom: 32 }}>
                 {paginatedProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

@@ -11,18 +11,8 @@ import { useStore, Product } from "./context/StoreContext";
 
 function HeroSection() {
   return (
-    <section style={{ maxWidth: 1320, margin: "24px auto 36px", padding: "0 24px" }} aria-label="Hero Section">
-      <div
-        style={{
-          position: "relative",
-          borderRadius: 14,
-          overflow: "hidden",
-          minHeight: 360,
-          background: "#0e3d1a",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
+    <section className="rw-hero-section" aria-label="Hero Section">
+      <div className="rw-hero-box">
         <Image
           src="/image/banner-image-2.jpeg"
           alt="Fresh Rwandan Produce"
@@ -36,18 +26,11 @@ function HeroSection() {
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(90deg, rgba(14,50,22,0.94) 0%, rgba(14,50,22,0.85) 50%, rgba(14,50,22,0.3) 80%, transparent 100%)",
+              "linear-gradient(90deg, rgba(14,50,22,0.95) 0%, rgba(14,50,22,0.88) 58%, rgba(14,50,22,0.45) 100%)",
           }}
         />
 
-        <div
-          style={{
-            position: "relative",
-            zIndex: 10,
-            padding: "48px 56px",
-            maxWidth: 580,
-          }}
-        >
+        <div className="rw-hero-content">
           <p
             style={{
               fontSize: 12,
@@ -60,16 +43,7 @@ function HeroSection() {
           >
             Fresh Grocery Express • Kigali
           </p>
-          <h1
-            style={{
-              fontSize: 36,
-              fontWeight: 800,
-              lineHeight: 1.2,
-              color: "#ffffff",
-              margin: "0 0 14px 0",
-              letterSpacing: "-0.02em",
-            }}
-          >
+          <h1 className="rw-hero-title">
             Farm-Fresh Produce & Daily Essentials
           </h1>
           <p
@@ -83,7 +57,7 @@ function HeroSection() {
           >
             Sourced daily from Rwandan farmers. Delivered straight to your home across Kigali with MTN Mobile Money or card checkout.
           </p>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <Link
               href="/shop"
               style={{
@@ -129,8 +103,8 @@ function PopularCategories() {
   const { categories } = useStore();
 
   return (
-    <section style={{ maxWidth: 1320, margin: "0 auto 44px", padding: "0 24px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+    <section className="rw-container" style={{ marginBottom: 44 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", margin: 0, letterSpacing: "-0.01em" }}>
             Categories
@@ -152,7 +126,7 @@ function PopularCategories() {
         </Link>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 16 }}>
+      <div className="rw-category-grid">
         {categories.map((cat) => (
           <Link
             key={cat.id}
@@ -356,8 +330,8 @@ function FeaturedProducts() {
   const { products } = useStore();
 
   return (
-    <section id="featured-products" style={{ maxWidth: 1320, margin: "0 auto 48px", padding: "0 24px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+    <section id="featured-products" className="rw-container" style={{ marginBottom: 48 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", margin: 0, letterSpacing: "-0.01em" }}>
             Fresh Daily Produce & Staples
@@ -380,13 +354,7 @@ function FeaturedProducts() {
         </Link>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
-          gap: 18,
-        }}
-      >
+      <div className="rw-product-grid">
         {products.slice(0, 10).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

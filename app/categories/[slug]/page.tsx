@@ -248,7 +248,7 @@ export default function CategoryDetailPage() {
       <Navbar />
 
       <div style={{ background: "white", borderBottom: "1px solid #ebebeb" }}>
-        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#718096" }}>
+        <div className="rw-container" style={{ paddingTop: 14, paddingBottom: 14, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#718096", flexWrap: "wrap" }}>
           <Link href="/" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Home</Link>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
           <Link href="/categories" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Categories</Link>
@@ -257,26 +257,28 @@ export default function CategoryDetailPage() {
         </div>
       </div>
 
-      <main style={{ flex: 1, maxWidth: 1320, margin: "0 auto", padding: "32px 24px", width: "100%" }}>
+      <main className="rw-main">
         <div
+          className="rw-card-pad"
           style={{
             background: "linear-gradient(135deg, #1a5c2a 0%, #236f36 100%)",
             borderRadius: 16,
-            padding: "36px 40px",
             color: "white",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 36,
+            flexWrap: "wrap",
+            gap: 20,
+            marginBottom: 32,
             position: "relative",
             overflow: "hidden",
           }}
         >
-          <div style={{ maxWidth: 640 }}>
+          <div style={{ maxWidth: 640, minWidth: 0 }}>
             <span style={{ display: "inline-block", background: "rgba(132,204,22,0.25)", color: "#84cc16", fontSize: 11, fontWeight: 800, padding: "4px 12px", borderRadius: 20, marginBottom: 12 }}>
               CATEGORY STORE
             </span>
-            <h1 style={{ fontSize: 32, fontWeight: 800, margin: "0 0 8px 0" }}>
+            <h1 className="rw-page-title" style={{ fontSize: 32, fontWeight: 800, margin: "0 0 8px 0" }}>
               {category.name}
             </h1>
             <p style={{ fontSize: 14, color: "rgba(255,255,255,0.85)", margin: 0, lineHeight: 1.6 }}>
@@ -389,13 +391,7 @@ export default function CategoryDetailPage() {
             </Link>
           </div>
         ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
-              gap: 20,
-            }}
-          >
+          <div className="rw-product-grid">
             {filteredProducts.map((product: Product) => (
               <ProductCard key={product.id} product={product} />
             ))}

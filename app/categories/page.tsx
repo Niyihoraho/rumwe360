@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -18,19 +18,19 @@ export default function CategoriesPage() {
 
       {/* Breadcrumb */}
       <div style={{ background: "white", borderBottom: "1px solid #ebebeb" }}>
-        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#718096" }}>
+        <div className="rw-container" style={{ paddingTop: 14, paddingBottom: 14, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#718096", flexWrap: "wrap" }}>
           <Link href="/" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Home</Link>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
           <span style={{ color: "#1a1a1a", fontWeight: 700 }}>All Categories</span>
         </div>
       </div>
 
-      <main style={{ flex: 1, maxWidth: 1320, margin: "0 auto", padding: "36px 24px", width: "100%" }}>
+      <main className="rw-main">
         <div style={{ marginBottom: 32 }}>
           <span style={{ fontSize: 12, fontWeight: 800, color: "#1a5c2a", textTransform: "uppercase", letterSpacing: "0.06em" }}>
             Farm Fresh & Daily Essentials
           </span>
-          <h1 style={{ fontSize: 32, fontWeight: 800, color: "#1a1a1a", marginTop: 4, marginBottom: 8 }}>
+          <h1 className="rw-page-title" style={{ fontSize: 32, fontWeight: 800, color: "#1a1a1a", marginTop: 4, marginBottom: 8 }}>
             Buy by Categories
           </h1>
           <p style={{ fontSize: 15, color: "#718096", maxWidth: 600, lineHeight: 1.5 }}>
@@ -39,7 +39,7 @@ export default function CategoriesPage() {
         </div>
 
         {/* Categories Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))", gap: 24, marginBottom: 48 }}>
+        <div className="rw-categories-page-grid">
           {categories.map((cat) => {
             const count = products.filter((p) => p.categorySlug === cat.slug || p.category.toLowerCase() === cat.name.toLowerCase()).length;
             return (
@@ -69,8 +69,8 @@ export default function CategoriesPage() {
               >
                 <div
                   style={{
-                    width: 100,
-                    height: 100,
+                    width: 82,
+                    height: 82,
                     borderRadius: "50%",
                     background: cat.bg || "#f0fdf4",
                     display: "flex",
@@ -84,14 +84,14 @@ export default function CategoriesPage() {
                   <Image
                     src={cat.image}
                     alt={cat.name}
-                    width={90}
-                    height={90}
+                    width={82}
+                    height={82}
                     style={{ objectFit: "cover" }}
                   />
                 </div>
 
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6, marginBottom: 4 }}>
                     <h2 style={{ fontSize: 18, fontWeight: 800, color: "#1a1a1a", margin: 0 }}>
                       {cat.name}
                     </h2>
@@ -136,10 +136,10 @@ export default function CategoriesPage() {
 
         {/* Kigali Delivery Notification Banner */}
         <div
+          className="rw-card-pad"
           style={{
             background: "linear-gradient(135deg, #1a5c2a 0%, #2d8a3e 100%)",
             borderRadius: 16,
-            padding: "32px 40px",
             color: "white",
             display: "flex",
             alignItems: "center",
