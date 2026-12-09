@@ -129,77 +129,15 @@ export default function Footer() {
             )}
           </div>
 
-          {/* Quick Categories */}
-          <div>
-            <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 20, color: "white" }}>Categories</h3>
-            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 11, padding: 0, margin: 0 }}>
-              {[
-                { name: "All Categories", href: "/categories" },
-                { name: "Fruits & Vegetables", href: "/categories/fruits-vegetables" },
-                { name: "Groceries & Grains", href: "/categories/groceries" },
-                { name: "Beverages & Dairy", href: "/categories/beverages" },
-                { name: "Household Essentials", href: "/categories/household" },
-                { name: "Personal Care", href: "/categories/personal-care" },
-              ].map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    style={{
-                      fontSize: 13,
-                      color: "rgba(255,255,255,0.72)",
-                      textDecoration: "none",
-                      transition: "color 0.2s",
-                    }}
-                    onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#84cc16")}
-                    onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.72)")}
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Customer Service */}
-          <div>
-            <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 20, color: "white" }}>Customer Care</h3>
-            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 11, padding: 0, margin: 0 }}>
-              {[
-                { name: "Track My Order", href: "/track-order" },
-                { name: "View Shopping Cart", href: "/cart" },
-                { name: "Checkout & Delivery", href: "/checkout" },
-                { name: "Frequently Asked Questions", href: "/faq" },
-                { name: "About Rumwe360", href: "/about" },
-                { name: "Contact Support", href: "/contact" },
-                { name: "Admin Portal", href: "/admin" },
-              ].map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    style={{
-                      fontSize: 13,
-                      color: "rgba(255,255,255,0.72)",
-                      textDecoration: "none",
-                      transition: "color 0.2s",
-                    }}
-                    onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#84cc16")}
-                    onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.72)")}
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
 
           {/* Contact Details */}
           <div>
             <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 20, color: "white" }}>Kigali Hub</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {[
-                { label: "KG 201 St, Kimironko Market Hub, Gasabo, Kigali", icon: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" },
+
                 { label: "+250 788 123 456 / +250 783 999 888", icon: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" },
-                { label: "support@rumwe360.rw", icon: "M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6" },
+
                 { label: "Mon-Sat: 7:00 AM – 9:00 PM | Sun: 8:00 AM – 6:00 PM", icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2V7h2zm0 0" },
               ].map((item, i) => (
                 <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
