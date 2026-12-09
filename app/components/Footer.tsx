@@ -168,24 +168,6 @@ export default function Footer() {
           <p style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", margin: 0 }}>
             © {new Date().getFullYear()} Rumwe360 Fresh Market. All rights reserved. Made for Rwanda.
           </p>
-          <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-            {[
-              { name: "About Us", href: "/about" },
-              { name: "Help & FAQ", href: "/faq" },
-              { name: "Contact", href: "/contact" },
-              { name: "Admin", href: "/admin" },
-            ].map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", textDecoration: "none" }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#84cc16")}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.5)")}
-              >
-                {link.name}
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </footer>
