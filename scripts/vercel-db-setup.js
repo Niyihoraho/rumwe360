@@ -2,12 +2,54 @@ const { execSync } = require("child_process");
 const { PrismaClient } = require("@prisma/client");
 const { PrismaPg } = require("@prisma/adapter-pg");
 
-function pushSchema(dbUrl) {
+function toSupabaseSessionPooler(rawUrl) {
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.hostname.includes("pooler.supabase.com") && parsed.port === "6543") {
+      parsed.port = "5432";
+      parsed.searchParams.delete("pgbouncer");
+      return parsed.toString();
+    }
+  } catch {
+    // Ignore malformed URLs and fall back to original string
+  }
+  return null;
+}
+
+function getPushCandidates(dbUrl, directUrl) {
+  const candidates = [];
+  const add = (label, url) => {
+    if (url && !candidates.some((c) => c.url === url)) {
+      candidates.push({ label, url });
+    }
+  };
+
+  // Supabase Transaction Pooler (port 6543) hangs on `prisma db push` DDL/advisory locks.
+  // Prefer Supabase Session Pooler (port 5432) or DIRECT_URL first.
+  const sessionUrl = toSupabaseSessionPooler(dbUrl);
+  if (sessionUrl) {
+    add("Supabase Session Pooler (5432)", sessionUrl);
+  }
+  if (directUrl) {
+    add("DIRECT_URL", directUrl);
+  }
+  if (dbUrl && !sessionUrl) {
+    add("DATABASE_URL", dbUrl);
+  } else if (dbUrl) {
+    add("DATABASE_URL (fallback)", dbUrl);
+  }
+
+  return candidates;
+}
+
+function pushSchema(url) {
   execSync("npx prisma db push", {
     stdio: "inherit",
+    timeout: 30000,
     env: {
       ...process.env,
-      DATABASE_URL: dbUrl,
+      DATABASE_URL: url,
     },
   });
 }
@@ -26,19 +68,27 @@ async function main() {
     return;
   }
 
-  console.log("[vercel-db-setup] Pushing Prisma schema to database...");
-  try {
-    pushSchema(dbUrl || directUrl);
-  } catch (primaryErr) {
-    if (directUrl && directUrl !== dbUrl) {
-      console.warn("[vercel-db-setup] Primary db push failed, retrying with DIRECT_URL...");
-      pushSchema(directUrl);
-    } else {
-      throw primaryErr;
+  const candidates = getPushCandidates(dbUrl, directUrl);
+  let workingUrl = null;
+  let lastError = null;
+
+  for (const candidate of candidates) {
+    console.log(`[vercel-db-setup] Pushing Prisma schema using ${candidate.label}...`);
+    try {
+      pushSchema(candidate.url);
+      workingUrl = candidate.url;
+      break;
+    } catch (err) {
+      lastError = err;
+      console.warn(`[vercel-db-setup] Schema push via ${candidate.label} failed: ${err.message}`);
     }
   }
 
-  const runtimeUrl = dbUrl || directUrl;
+  if (!workingUrl) {
+    throw lastError || new Error("All Prisma schema push attempts failed.");
+  }
+
+  const runtimeUrl = workingUrl || dbUrl || directUrl;
   const adapter = new PrismaPg({ connectionString: runtimeUrl });
   const prisma = new PrismaClient({ adapter });
 
@@ -52,6 +102,7 @@ async function main() {
       console.log("[vercel-db-setup] Database is empty; running initial seed...");
       execSync("node prisma/seed.js", {
         stdio: "inherit",
+        timeout: 30000,
         env: {
           ...process.env,
           DATABASE_URL: runtimeUrl,
