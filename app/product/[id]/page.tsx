@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Header from "../../components/Header";
 import Navbar from "../../components/Navbar";
-import TrustBadges from "../../components/TrustBadges";
 import Footer from "../../components/Footer";
 import { useStore, Product } from "../../context/StoreContext";
 
@@ -420,7 +419,7 @@ export default function SingleProductPage() {
 
           {activeTab === "delivery" && (
             <div style={{ fontSize: 14, color: "#4a5568", lineHeight: 1.8 }}>
-              <p><strong>Standard Kigali Delivery:</strong> RWF 1,500 (Free on all orders over RWF 10,000).</p>
+              <p><strong>Standard Kigali Delivery:</strong> RWF 1,500.</p>
               <p><strong>Express Delivery:</strong> RWF 3,000 for guaranteed 90-minute priority dispatch.</p>
               <p><strong>Coverage Areas:</strong> Kimironko, Remera, Kacyiru, Gisozi, Nyarutarama, Kibagabaga, Kicukiro, Kanombe, Niboye, Kiyovu, Nyamirambo and surrounding Kigali sectors.</p>
             </div>
@@ -477,7 +476,6 @@ export default function SingleProductPage() {
         )}
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

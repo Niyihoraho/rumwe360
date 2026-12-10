@@ -4,10 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import { useStore } from "../context/StoreContext";
 
 export default function Header() {
   const { cartCount, categories } = useStore();
+  const { data: session } = useSession();
+  const isCustomer = !!session?.user && (session.user as { role?: string }).role !== "admin";
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("all");
   const [scrolled, setScrolled] = useState(false);
@@ -168,159 +171,120 @@ export default function Header() {
           </button>
         </form>
 
-        {/* Right Nav Actions: Track Order, Account, Cart, Mobile Menu */}
+        {/* Right Actions: Sign In (desktop), Cart, Mobile Menu Toggle */}
         <div className="rw-header-actions">
-          {/* Track Order */}
-          <Link
-            href="/track-order"
-            className="rw-desktop-only-action"
-            style={{
-              textDecoration: "none",
-              fontSize: 13,
-              fontWeight: 600,
-              color: "#475569",
-              padding: "8px 12px",
-              borderRadius: 6,
-              transition: "color 0.15s, background 0.15s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = "#1a5c2a";
-              e.currentTarget.style.background = "#f0fdf4";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = "#475569";
-              e.currentTarget.style.background = "transparent";
-            }}
-          >
-            Track Order
-          </Link>
-
-          {/* Account Dropdown */}
-          <div ref={accountRef} className="rw-desktop-only-action" style={{ position: "relative" }}>
-            <button
-              id="account-btn"
-              onClick={() => setAccountOpen(!accountOpen)}
-              style={{
-                background: "transparent",
-                border: "1px solid #cbd5e1",
-                cursor: "pointer",
-                fontSize: 13,
-                fontWeight: 600,
-                color: "#0f172a",
-                fontFamily: "inherit",
-                padding: "7px 14px",
-                borderRadius: 6,
-              }}
-            >
-              Account
-            </button>
-
-            {accountOpen && (
-              <div
+          {isCustomer ? (
+            <div className="rw-desktop-only-action" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Link
+                href="/signin"
                 style={{
-                  position: "absolute",
-                  right: 0,
-                  top: "100%",
-                  marginTop: 6,
-                  width: 200,
-                  background: "white",
-                  borderRadius: 10,
-                  boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
-                  border: "1px solid #e2e8f0",
-                  padding: "6px 0",
-                  zIndex: 100,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "#1a5c2a",
+                  textDecoration: "none",
+                  padding: "6px 10px",
+                  borderRadius: 8,
+                  background: "#f0fdf4",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <div style={{ padding: "10px 16px", borderBottom: "1px solid #f1f5f9" }}>
-                  <p style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", margin: 0 }}>Customer Portal</p>
-                  <p style={{ fontSize: 11, color: "#64748b", margin: "2px 0 0 0" }}>Rumwe360 Kigali</p>
-                </div>
-                <Link
-                  href="/track-order"
-                  onClick={() => setAccountOpen(false)}
-                  style={{
-                    display: "block",
-                    padding: "9px 16px",
-                    fontSize: 13,
-                    color: "#334155",
-                    textDecoration: "none",
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "#f8fafc")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                >
-                  My Orders & Tracking
-                </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setAccountOpen(false)}
-                  style={{
-                    display: "block",
-                    padding: "9px 16px",
-                    fontSize: 13,
-                    color: "#1a5c2a",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    borderTop: "1px solid #f1f5f9",
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "#f0fdf4")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                >
-                  Admin Operations →
-                </Link>
-              </div>
-            )}
-          </div>
+                {session.user?.name?.split(" ")[0] || "Account"}
+              </Link>
+              <button
+                type="button"
+                onClick={() => signOut({ callbackUrl: "/" })}
+                style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "#64748b",
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: "6px 8px",
+                  fontFamily: "inherit",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/signin"
+              className="rw-desktop-only-action"
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#334155",
+                textDecoration: "none",
+                padding: "8px 12px",
+                borderRadius: 8,
+                whiteSpace: "nowrap",
+              }}
+            >
+              Sign In
+            </Link>
+          )}
 
-          {/* Cart Button */}
           <Link
-            id="cart-btn"
             href="/cart"
+            id="header-cart-link"
+            aria-label={`Shopping cart with ${cartCount} items`}
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              height: 40,
+              padding: "0 14px",
+              borderRadius: 8,
+              background: "#f0fdf4",
+              border: "1.5px solid #bbf7d0",
+              color: "#1a5c2a",
               textDecoration: "none",
               fontSize: 13,
               fontWeight: 700,
-              color: "#ffffff",
-              background: "#1a5c2a",
-              padding: "8px 14px",
-              borderRadius: 8,
-              transition: "background 0.2s",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
+              whiteSpace: "nowrap",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "#144820")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "#1a5c2a")}
           >
-            <span>Cart</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span className="rw-cart-label">Cart</span>
             <span
               style={{
-                background: "#84cc16",
-                color: "#0e3d1a",
-                borderRadius: 10,
-                padding: "1px 7px",
+                minWidth: 20,
+                height: 20,
+                padding: "0 6px",
+                borderRadius: 999,
+                background: "#1a5c2a",
+                color: "#ffffff",
                 fontSize: 11,
                 fontWeight: 800,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
               {cartCount}
             </span>
           </Link>
 
-          {/* Mobile Hamburger Button */}
           <button
             type="button"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
             className="rw-mobile-menu-btn"
-            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
           >
             {mobileMenuOpen ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="18" x2="21" y2="18" />
@@ -344,10 +308,10 @@ export default function Header() {
             {[
               { label: "Shop All Products", href: "/shop" },
               { label: "Browse All Categories", href: "/categories" },
-              { label: "Track My Order", href: "/track-order" },
+              { label: `My Cart (${cartCount})`, href: "/cart" },
+              { label: isCustomer ? `Account (${session.user?.name?.split(" ")[0] || "Signed In"})` : "Sign In with Google", href: "/signin" },
               { label: "About Rumwe360", href: "/about" },
-              { label: "Help & FAQs", href: "/faq" },
-              { label: "Contact Support", href: "/contact" },
+              { label: "FAQ", href: "/faq" },
             ].map((item) => (
               <Link
                 key={item.href}
@@ -366,6 +330,30 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
+            <a
+              href="https://wa.me/250788123456"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 8,
+                fontSize: 14,
+                fontWeight: 700,
+                color: "#15803d",
+                textDecoration: "none",
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+              }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .16 5.33.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.57 0 11.9-5.33 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zm-8.46 18.31h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.23-.38a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.88 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z" />
+              </svg>
+              WhatsApp Support
+            </a>
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
@@ -383,9 +371,7 @@ export default function Header() {
             >
               Admin Operations →
             </Link>
-            <p style={{ fontSize: 12, color: "#64748b", margin: "8px 4px 0" }}>
-              Kigali Hub: <strong style={{ color: "#0f172a" }}>+250 788 123 456</strong>
-            </p>
+
           </div>
         </div>
       )}

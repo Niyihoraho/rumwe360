@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import { useState, useMemo } from "react";
 import Header from "../../components/Header";
 import Navbar from "../../components/Navbar";
-import TrustBadges from "../../components/TrustBadges";
 import Footer from "../../components/Footer";
 import { useStore, Product } from "../../context/StoreContext";
 
@@ -399,7 +398,6 @@ export default function CategoryDetailPage() {
         )}
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

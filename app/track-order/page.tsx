@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
-import TrustBadges from "../components/TrustBadges";
 import Footer from "../components/Footer";
 import { useStore, Order } from "../context/StoreContext";
 
@@ -211,7 +210,7 @@ function TrackOrderContent() {
 
           {/* Stepper Progress */}
           <div style={{ marginBottom: 36 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, position: "relative" }}>
+            <div className="rw-grid-4" style={{ gap: 12, position: "relative" }}>
               {[
                 { step: 1, title: "Order Placed", desc: "Confirmed" },
                 { step: 2, title: "Packing", desc: "Quality Inspected" },
@@ -274,7 +273,7 @@ function TrackOrderContent() {
           </div>
 
           {/* Delivery & Items Details */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+          <div className="rw-grid-2" style={{ gap: 24 }}>
             <div>
               <h3 style={{ fontSize: 14, fontWeight: 800, color: "#1a1a1a", marginBottom: 10 }}>
                 Delivery Address
@@ -332,7 +331,6 @@ export default function TrackOrderPage() {
         </Suspense>
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

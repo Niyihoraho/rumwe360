@@ -73,12 +73,7 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Quick Contact & Info */}
-        <div className="rw-navbar-contact">
-          <span style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", fontWeight: 500 }}>
-            Kigali Hub: <strong style={{ color: "#ffffff" }}>+250 788 123 456</strong>
-          </span>
-        </div>
+
       </div>
     </nav>
   );

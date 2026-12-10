@@ -6,11 +6,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
-import TrustBadges from "../components/TrustBadges";
 import Footer from "../components/Footer";
 import { useStore, Order } from "../context/StoreContext";
 
-type Step = "review" | "delivery" | "payment" | "confirmation";
+type Step = "details" | "payment" | "confirmation";
 
 function formatRWF(n: number) {
   return "RWF " + n.toLocaleString("en-US");
@@ -20,7 +19,7 @@ export default function CheckoutPage() {
   const { cart, subtotal, placeOrder } = useStore();
   const router = useRouter();
 
-  const [step, setStep] = useState<Step>("review");
+  const [step, setStep] = useState<Step>("details");
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [isPlacing, setIsPlacing] = useState(false);
 
@@ -34,7 +33,6 @@ export default function CheckoutPage() {
     district: "Gasabo",
     sector: "Kimironko",
     deliveryNote: "",
-    method: "standard",
   });
 
   const [payment, setPayment] = useState({
@@ -48,15 +46,8 @@ export default function CheckoutPage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const deliveryFee = shipping.method === "express" ? 3000 : subtotal > 10000 ? 0 : 1500;
+  const deliveryFee = 1500;
   const total = subtotal + deliveryFee;
-
-  // Sync MoMo number when shipping phone changes
-  useEffect(() => {
-    if (shipping.phone && !payment.momoNumber) {
-      setPayment((p) => ({ ...p, momoNumber: shipping.phone }));
-    }
-  }, [shipping.phone, payment.momoNumber]);
 
   // Redirect if cart is empty and order not placed yet
   useEffect(() => {
@@ -130,17 +121,17 @@ export default function CheckoutPage() {
 
       setCreatedOrder(newOrder);
       setStep("confirmation");
-    } catch (err: any) {
-      alert("Failed to place order: " + (err.message || "Please try again."));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Please try again.";
+      alert("Failed to place order: " + msg);
     } finally {
       setIsPlacing(false);
     }
   };
 
   const steps: { key: Step; label: string; num: number }[] = [
-    { key: "review", label: "Review Items", num: 1 },
-    { key: "delivery", label: "Delivery Details", num: 2 },
-    { key: "payment", label: "Payment", num: 3 },
+    { key: "details", label: "Review & Delivery", num: 1 },
+    { key: "payment", label: "Payment", num: 2 },
   ];
 
   const inp = (err?: boolean): React.CSSProperties => ({
@@ -171,7 +162,7 @@ export default function CheckoutPage() {
 
       {/* Breadcrumb */}
       <div style={{ background: "white", borderBottom: "1px solid #ebebeb" }}>
-        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#888" }}>
+        <div className="rw-container" style={{ paddingTop: 14, paddingBottom: 14, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#888" }}>
           <Link href="/" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Home</Link>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
           <Link href="/cart" style={{ color: "#1a5c2a", textDecoration: "none", fontWeight: 600 }}>Cart</Link>
@@ -180,14 +171,12 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <main style={{ flex: 1, maxWidth: 1320, margin: "0 auto", padding: "36px 24px", width: "100%" }}>
+      <main className="rw-main">
         {step !== "confirmation" && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 36, gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", marginBottom: 36, gap: 10 }}>
             {steps.map((s, idx) => {
               const isActive = step === s.key;
-              const isPast =
-                (step === "delivery" && s.key === "review") ||
-                (step === "payment" && (s.key === "review" || s.key === "delivery"));
+              const isPast = step === "payment" && s.key === "details";
 
               return (
                 <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -207,11 +196,11 @@ export default function CheckoutPage() {
                   >
                     {isPast ? "✓" : s.num}
                   </div>
-                  <span style={{ fontSize: 14, fontWeight: isActive ? 800 : 600, color: isActive ? "#1a1a1a" : "#718096" }}>
+                  <span className="rw-checkout-step-label" style={{ fontSize: 14, fontWeight: isActive ? 800 : 600, color: isActive ? "#1a1a1a" : "#718096" }}>
                     {s.label}
                   </span>
                   {idx < steps.length - 1 && (
-                    <div style={{ width: 40, height: 2, background: isPast ? "#84cc16" : "#e2e8f0", margin: "0 8px" }} />
+                    <div className="rw-checkout-step-line" style={{ width: 40, height: 2, background: isPast ? "#84cc16" : "#e2e8f0", margin: "0 8px" }} />
                   )}
                 </div>
               );
@@ -219,65 +208,188 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* STEP 1: CART REVIEW */}
-        {step === "review" && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}>
-            <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px" }}>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: "#1a1a1a", marginBottom: 20 }}>
-                1. Review Your Cart Items
-              </h2>
+        {/* STEP 1: REVIEW ITEMS & DELIVERY DETAILS */}
+        {step === "details" && (
+          <div className="rw-split-summary">
+            <div style={{ display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
+              {/* Section 1: Review Cart Items */}
+              <div className="rw-card-pad" style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+                  <h2 style={{ fontSize: 19, fontWeight: 800, color: "#1a1a1a", margin: 0 }}>
+                    1. Review Your Cart Items
+                  </h2>
+                  <Link href="/cart" style={{ color: "#1a5c2a", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
+                    ← Modify Cart
+                  </Link>
+                </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {cart.map((item) => (
-                  <div key={item.id} style={{ display: "flex", gap: 16, alignItems: "center", borderBottom: "1px solid #f0f0f0", paddingBottom: 14 }}>
-                    <div style={{ width: 60, height: 60, borderRadius: 8, background: "#f8f9fa", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Image src={item.image} alt={item.name} width={50} height={50} style={{ objectFit: "contain" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {cart.map((item) => (
+                    <div key={item.id} style={{ display: "flex", gap: 14, alignItems: "center", borderBottom: "1px solid #f0f0f0", paddingBottom: 12 }}>
+                      <div style={{ width: 56, height: 56, borderRadius: 8, background: "#f8f9fa", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <Image src={item.image} alt={item.name} width={48} height={48} style={{ objectFit: "contain" }} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p style={{ fontSize: 14, fontWeight: 700, color: "#1a1a1a", margin: "0 0 2px 0", lineHeight: 1.35 }}>{item.name}</p>
+                        <p style={{ fontSize: 12, color: "#718096", margin: 0 }}>Qty: {item.qty} × {item.priceDisplay}</p>
+                      </div>
+                      <span style={{ fontSize: 14, fontWeight: 800, color: "#1a5c2a", flexShrink: 0 }}>
+                        {formatRWF(item.price * item.qty)}
+                      </span>
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ fontSize: 14, fontWeight: 700, color: "#1a1a1a", margin: "0 0 2px 0" }}>{item.name}</p>
-                      <p style={{ fontSize: 12, color: "#718096", margin: 0 }}>Qty: {item.qty} × {item.priceDisplay}</p>
-                    </div>
-                    <span style={{ fontSize: 14, fontWeight: 800, color: "#1a5c2a" }}>
-                      {formatRWF(item.price * item.qty)}
-                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Section 2: Delivery Details */}
+              <div className="rw-card-pad" style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px" }}>
+                <h2 style={{ fontSize: 19, fontWeight: 800, color: "#1a1a1a", marginBottom: 20 }}>
+                  2. Kigali Delivery Details
+                </h2>
+
+                <div className="rw-grid-2" style={{ marginBottom: 16 }}>
+                  <div>
+                    <label style={lbl}>First Name *</label>
+                    <input
+                      type="text"
+                      value={shipping.firstName}
+                      onChange={(e) => setShipping({ ...shipping, firstName: e.target.value })}
+                      style={inp(!!errors.firstName)}
+                      placeholder="e.g. Jean Paul"
+                    />
+                    {errors.firstName && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.firstName}</span>}
                   </div>
-                ))}
-              </div>
+                  <div>
+                    <label style={lbl}>Last Name *</label>
+                    <input
+                      type="text"
+                      value={shipping.lastName}
+                      onChange={(e) => setShipping({ ...shipping, lastName: e.target.value })}
+                      style={inp(!!errors.lastName)}
+                      placeholder="e.g. Habimana"
+                    />
+                    {errors.lastName && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.lastName}</span>}
+                  </div>
+                </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24 }}>
-                <Link href="/cart" style={{ color: "#1a5c2a", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
-                  ← Modify Cart Items
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setStep("delivery")}
-                  style={{
-                    background: "#1a5c2a",
-                    color: "white",
-                    padding: "12px 28px",
-                    borderRadius: 8,
-                    fontSize: 14,
-                    fontWeight: 800,
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                >
-                  Continue to Delivery Info →
-                </button>
+                <div className="rw-grid-2" style={{ marginBottom: 16 }}>
+                  <div>
+                    <label style={lbl}>Phone Number (MTN / Airtel) *</label>
+                    <input
+                      type="tel"
+                      value={shipping.phone}
+                      onChange={(e) => setShipping({ ...shipping, phone: e.target.value })}
+                      style={inp(!!errors.phone)}
+                      placeholder="0788 123 456"
+                    />
+                    {errors.phone && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.phone}</span>}
+                  </div>
+                  <div>
+                    <label style={lbl}>Email Address *</label>
+                    <input
+                      type="email"
+                      value={shipping.email}
+                      onChange={(e) => setShipping({ ...shipping, email: e.target.value })}
+                      style={inp(!!errors.email)}
+                      placeholder="name@example.com"
+                    />
+                    {errors.email && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.email}</span>}
+                  </div>
+                </div>
+
+                <div className="rw-grid-3" style={{ marginBottom: 16 }}>
+                  <div>
+                    <label style={lbl}>City</label>
+                    <input type="text" readOnly value="Kigali" style={{ ...inp(), background: "#f0f0f0", color: "#666" }} />
+                  </div>
+                  <div>
+                    <label style={lbl}>District *</label>
+                    <select
+                      value={shipping.district}
+                      onChange={(e) => setShipping({ ...shipping, district: e.target.value })}
+                      style={inp()}
+                    >
+                      <option value="Gasabo">Gasabo</option>
+                      <option value="Kicukiro">Kicukiro</option>
+                      <option value="Nyarugenge">Nyarugenge</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={lbl}>Sector / Area</label>
+                    <input
+                      type="text"
+                      value={shipping.sector}
+                      onChange={(e) => setShipping({ ...shipping, sector: e.target.value })}
+                      style={inp()}
+                      placeholder="e.g. Kimironko, Remera..."
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <label style={lbl}>Street Address & House / Gate Number *</label>
+                  <input
+                    type="text"
+                    value={shipping.address}
+                    onChange={(e) => setShipping({ ...shipping, address: e.target.value })}
+                    style={inp(!!errors.address)}
+                    placeholder="e.g. KG 201 St, House 14 near Kimironko Market"
+                  />
+                  {errors.address && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.address}</span>}
+                </div>
+
+                <div style={{ marginBottom: 24 }}>
+                  <label style={lbl}>Delivery Instructions (Optional)</label>
+                  <textarea
+                    value={shipping.deliveryNote}
+                    onChange={(e) => setShipping({ ...shipping, deliveryNote: e.target.value })}
+                    style={{ ...inp(), height: 74, paddingTop: 10 }}
+                    placeholder="e.g. Call before arrival, leave with security guard..."
+                  />
+                </div>
+
+                <div className="rw-checkout-actions">
+                  <Link href="/cart" style={{ color: "#718096", fontSize: 13, fontWeight: 700, textDecoration: "none", padding: "10px 4px" }}>
+                    ← Back to Cart
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateDelivery()) {
+                        if (!payment.momoNumber && shipping.phone) {
+                          setPayment((p) => ({ ...p, momoNumber: shipping.phone }));
+                        }
+                        setStep("payment");
+                      }
+                    }}
+                    style={{
+                      background: "#1a5c2a",
+                      color: "white",
+                      padding: "13px 28px",
+                      borderRadius: 8,
+                      fontSize: 14,
+                      fontWeight: 800,
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Proceed to Payment →
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Sidebar Summary */}
-            <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "24px" }}>
-              <h3 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 16px 0" }}>Order Summary</h3>
+            <div className="rw-order-summary-card">
+              <h3 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 16px 0", color: "#1a1a1a" }}>Order Summary</h3>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 10 }}>
                 <span>Subtotal ({cart.reduce((s, i) => s + i.qty, 0)} items)</span>
-                <span style={{ fontWeight: 700 }}>{formatRWF(subtotal)}</span>
+                <span style={{ fontWeight: 700, color: "#1a1a1a" }}>{formatRWF(subtotal)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 16 }}>
-                <span>Kigali Delivery</span>
-                <span style={{ fontWeight: 700, color: deliveryFee === 0 ? "#1a5c2a" : "#1a1a1a" }}>
-                  {deliveryFee === 0 ? "FREE" : formatRWF(deliveryFee)}
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 14 }}>
+                <span>Delivery ({shipping.district})</span>
+                <span style={{ fontWeight: 700, color: "#1a1a1a" }}>
+                  {formatRWF(deliveryFee)}
                 </span>
               </div>
               <div style={{ borderTop: "1.5px solid #f0f0f0", paddingTop: 14, display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 800 }}>
@@ -288,231 +400,12 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* STEP 2: DELIVERY INFO */}
-        {step === "delivery" && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}>
-            <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px" }}>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: "#1a1a1a", marginBottom: 20 }}>
-                2. Kigali Delivery Details
-              </h2>
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-                <div>
-                  <label style={lbl}>First Name *</label>
-                  <input
-                    type="text"
-                    value={shipping.firstName}
-                    onChange={(e) => setShipping({ ...shipping, firstName: e.target.value })}
-                    style={inp(!!errors.firstName)}
-                    placeholder="e.g. Jean Paul"
-                  />
-                  {errors.firstName && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.firstName}</span>}
-                </div>
-                <div>
-                  <label style={lbl}>Last Name *</label>
-                  <input
-                    type="text"
-                    value={shipping.lastName}
-                    onChange={(e) => setShipping({ ...shipping, lastName: e.target.value })}
-                    style={inp(!!errors.lastName)}
-                    placeholder="e.g. Habimana"
-                  />
-                  {errors.lastName && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.lastName}</span>}
-                </div>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-                <div>
-                  <label style={lbl}>Phone Number (MTN / Airtel) *</label>
-                  <input
-                    type="tel"
-                    value={shipping.phone}
-                    onChange={(e) => setShipping({ ...shipping, phone: e.target.value })}
-                    style={inp(!!errors.phone)}
-                    placeholder="0788 123 456"
-                  />
-                  {errors.phone && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.phone}</span>}
-                </div>
-                <div>
-                  <label style={lbl}>Email Address *</label>
-                  <input
-                    type="email"
-                    value={shipping.email}
-                    onChange={(e) => setShipping({ ...shipping, email: e.target.value })}
-                    style={inp(!!errors.email)}
-                    placeholder="name@example.com"
-                  />
-                  {errors.email && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.email}</span>}
-                </div>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 16 }}>
-                <div>
-                  <label style={lbl}>City</label>
-                  <input type="text" readOnly value="Kigali" style={{ ...inp(), background: "#f0f0f0", color: "#666" }} />
-                </div>
-                <div>
-                  <label style={lbl}>District *</label>
-                  <select
-                    value={shipping.district}
-                    onChange={(e) => setShipping({ ...shipping, district: e.target.value })}
-                    style={inp()}
-                  >
-                    <option value="Gasabo">Gasabo</option>
-                    <option value="Kicukiro">Kicukiro</option>
-                    <option value="Nyarugenge">Nyarugenge</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={lbl}>Sector / Area</label>
-                  <input
-                    type="text"
-                    value={shipping.sector}
-                    onChange={(e) => setShipping({ ...shipping, sector: e.target.value })}
-                    style={inp()}
-                    placeholder="e.g. Kimironko, Remera..."
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: 16 }}>
-                <label style={lbl}>Street Address & House / Gate Number *</label>
-                <input
-                  type="text"
-                  value={shipping.address}
-                  onChange={(e) => setShipping({ ...shipping, address: e.target.value })}
-                  style={inp(!!errors.address)}
-                  placeholder="e.g. KG 201 St, House 14 near Kimironko Market"
-                />
-                {errors.address && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.address}</span>}
-              </div>
-
-              <div style={{ marginBottom: 24 }}>
-                <label style={lbl}>Delivery Instructions (Optional)</label>
-                <textarea
-                  value={shipping.deliveryNote}
-                  onChange={(e) => setShipping({ ...shipping, deliveryNote: e.target.value })}
-                  style={{ ...inp(), height: 70, paddingTop: 10 }}
-                  placeholder="e.g. Call before arrival, leave with security guard..."
-                />
-              </div>
-
-              {/* Delivery Speed Options */}
-              <div style={{ marginBottom: 28 }}>
-                <label style={lbl}>Delivery Option</label>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                  <label
-                    style={{
-                      border: `1.5px solid ${shipping.method === "standard" ? "#1a5c2a" : "#e2e8f0"}`,
-                      background: shipping.method === "standard" ? "#f0fdf4" : "white",
-                      borderRadius: 10,
-                      padding: "14px",
-                      display: "flex",
-                      flexDirection: "column",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: "#1a1a1a" }}>Standard Delivery</span>
-                      <input
-                        type="radio"
-                        name="method"
-                        checked={shipping.method === "standard"}
-                        onChange={() => setShipping({ ...shipping, method: "standard" })}
-                        style={{ accentColor: "#1a5c2a" }}
-                      />
-                    </div>
-                    <span style={{ fontSize: 12, color: "#718096" }}>Same-day within 3-4 hours</span>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: "#1a5c2a", marginTop: 4 }}>
-                      {subtotal > 10000 ? "FREE" : "RWF 1,500"}
-                    </span>
-                  </label>
-
-                  <label
-                    style={{
-                      border: `1.5px solid ${shipping.method === "express" ? "#1a5c2a" : "#e2e8f0"}`,
-                      background: shipping.method === "express" ? "#f0fdf4" : "white",
-                      borderRadius: 10,
-                      padding: "14px",
-                      display: "flex",
-                      flexDirection: "column",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: "#1a1a1a" }}>Priority Express</span>
-                      <input
-                        type="radio"
-                        name="method"
-                        checked={shipping.method === "express"}
-                        onChange={() => setShipping({ ...shipping, method: "express" })}
-                        style={{ accentColor: "#1a5c2a" }}
-                      />
-                    </div>
-                    <span style={{ fontSize: 12, color: "#718096" }}>Under 90 minutes dispatch</span>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: "#1a5c2a", marginTop: 4 }}>
-                      RWF 3,000
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <button
-                  type="button"
-                  onClick={() => setStep("review")}
-                  style={{ background: "none", border: "none", color: "#718096", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
-                >
-                  ← Back to Review
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (validateDelivery()) setStep("payment");
-                  }}
-                  style={{
-                    background: "#1a5c2a",
-                    color: "white",
-                    padding: "12px 28px",
-                    borderRadius: 8,
-                    fontSize: 14,
-                    fontWeight: 800,
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                >
-                  Proceed to Payment →
-                </button>
-              </div>
-            </div>
-
-            {/* Sidebar Summary */}
-            <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "24px" }}>
-              <h3 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 16px 0" }}>Order Summary</h3>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 10 }}>
-                <span>Subtotal ({cart.reduce((s, i) => s + i.qty, 0)} items)</span>
-                <span style={{ fontWeight: 700 }}>{formatRWF(subtotal)}</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 16 }}>
-                <span>Delivery Fee</span>
-                <span style={{ fontWeight: 700, color: deliveryFee === 0 ? "#1a5c2a" : "#1a1a1a" }}>
-                  {deliveryFee === 0 ? "FREE" : formatRWF(deliveryFee)}
-                </span>
-              </div>
-              <div style={{ borderTop: "1.5px solid #f0f0f0", paddingTop: 14, display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 800 }}>
-                <span>Total</span>
-                <span style={{ color: "#1a5c2a" }}>{formatRWF(total)}</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 3: PAYMENT */}
+        {/* STEP 2: PAYMENT */}
         {step === "payment" && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}>
-            <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px" }}>
+          <div className="rw-split-summary">
+            <div className="rw-card-pad" style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "28px" }}>
               <h2 style={{ fontSize: 20, fontWeight: 800, color: "#1a1a1a", marginBottom: 20 }}>
-                3. Payment
+                2. Payment
               </h2>
 
               {/* Total Header Row (As in the image: Total on left, Amount in bold red on right) */}
@@ -653,7 +546,7 @@ export default function CheckoutPage() {
                     </div>
 
                     {/* Optional Payer Phone & MoMo Reference Input */}
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div className="rw-grid-2" style={{ gap: 12 }}>
                       <div>
                         <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", display: "block", marginBottom: 4 }}>
                           MoMo Payer Phone Number
@@ -739,13 +632,13 @@ export default function CheckoutPage() {
               </div>
 
               {/* Navigation & Submit Buttons */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div className="rw-checkout-actions">
                 <button
                   type="button"
-                  onClick={() => setStep("delivery")}
-                  style={{ background: "none", border: "none", color: "#718096", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+                  onClick={() => setStep("details")}
+                  style={{ background: "none", border: "none", color: "#718096", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: "10px 4px" }}
                 >
-                  ← Back to Delivery Info
+                  ← Back to Review & Delivery
                 </button>
                 <button
                   type="button"
@@ -773,7 +666,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Sidebar Summary */}
-            <div style={{ background: "white", borderRadius: 16, border: "1.5px solid #ebebeb", padding: "24px" }}>
+            <div className="rw-order-summary-card">
               <h3 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 16px 0" }}>Order Summary</h3>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 10 }}>
                 <span>Subtotal</span>
@@ -781,8 +674,8 @@ export default function CheckoutPage() {
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#555", marginBottom: 16 }}>
                 <span>Delivery ({shipping.district})</span>
-                <span style={{ fontWeight: 700, color: deliveryFee === 0 ? "#1a5c2a" : "#1a1a1a" }}>
-                  {deliveryFee === 0 ? "FREE" : formatRWF(deliveryFee)}
+                <span style={{ fontWeight: 700, color: "#1a1a1a" }}>
+                  {formatRWF(deliveryFee)}
                 </span>
               </div>
               <div style={{ borderTop: "1.5px solid #f0f0f0", paddingTop: 14, display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 800 }}>
@@ -796,14 +689,14 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* STEP 4: CONFIRMATION */}
+        {/* STEP 3: CONFIRMATION */}
         {step === "confirmation" && createdOrder && (
-          <div style={{ maxWidth: 720, margin: "0 auto", background: "white", borderRadius: 18, border: "1.5px solid #ebebeb", padding: "40px 36px", textAlign: "center" }}>
+          <div className="rw-card-pad" style={{ maxWidth: 720, margin: "0 auto", background: "white", borderRadius: 18, border: "1.5px solid #ebebeb", padding: "40px 36px", textAlign: "center" }}>
             <div style={{ width: 72, height: 72, borderRadius: "50%", background: "#f0fdf4", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1a5c2a" strokeWidth="2.5"><path d="M20 6L9 17l-5-5" /></svg>
             </div>
 
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: "#1a1a1a", marginBottom: 8 }}>
+            <h1 className="rw-page-title" style={{ fontSize: 28, fontWeight: 800, color: "#1a1a1a", marginBottom: 8 }}>
               Order Placed Successfully!
             </h1>
             <p style={{ fontSize: 15, color: "#718096", marginBottom: 24 }}>
@@ -832,7 +725,7 @@ export default function CheckoutPage() {
               </p>
             </div>
 
-            <div style={{ display: "flex", gap: 14, justifyContent: "center" }}>
+            <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
               <Link
                 href={`/track-order?id=${createdOrder.id}`}
                 style={{
@@ -866,7 +759,6 @@ export default function CheckoutPage() {
         )}
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

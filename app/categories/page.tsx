@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
-import TrustBadges from "../components/TrustBadges";
 import Footer from "../components/Footer";
 import { useStore } from "../context/StoreContext";
 
@@ -174,7 +173,6 @@ export default function CategoriesPage() {
         </div>
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

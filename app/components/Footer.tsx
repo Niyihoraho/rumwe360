@@ -129,6 +129,48 @@ export default function Footer() {
             )}
           </div>
 
+          {/* Shop Links */}
+          <div>
+            <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 16, color: "white" }}>Shop</h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+              {[
+                { label: "All Products", href: "/shop" },
+                { label: "Categories", href: "/categories" },
+                { label: "Shopping Cart", href: "/cart" },
+                { label: "Sign In", href: "/signin" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", textDecoration: "none" }}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Support Links */}
+          <div>
+            <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 16, color: "white" }}>Support</h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+              {[
+                { label: "About Us", href: "/about" },
+                { label: "FAQ", href: "/faq" },
+                { label: "Contact Us", href: "/contact" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", textDecoration: "none" }}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           {/* Contact Details */}
           <div>

@@ -3,8 +3,11 @@ import type { NextAuthConfig } from "next-auth";
 export const authConfig = {
   providers: [],
   callbacks: {
-    jwt({ token, user }) {
-      if (user) {
+    jwt({ token, user, account }) {
+      if (account?.provider === "google") {
+        token.id = user?.id || token.sub;
+        token.role = "customer";
+      } else if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role || "admin";
       }

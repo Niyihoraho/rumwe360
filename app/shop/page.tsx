@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { useState, useMemo, Suspense } from "react";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
-import TrustBadges from "../components/TrustBadges";
 import Footer from "../components/Footer";
 import { useStore, Product } from "../context/StoreContext";
 
@@ -694,7 +693,6 @@ export default function ShopPage() {
         </Suspense>
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

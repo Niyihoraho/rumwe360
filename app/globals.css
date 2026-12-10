@@ -248,6 +248,27 @@ svg {
   top: 96px;
 }
 
+.rw-order-summary-card {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  border: 1.5px solid #ebebeb;
+  position: sticky;
+  top: 96px;
+}
+
+.rw-mobile-only-unit {
+  display: none;
+}
+
+.rw-checkout-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .rw-split-summary {
   display: grid;
   grid-template-columns: 1fr 380px;
@@ -437,6 +458,10 @@ svg {
     padding: 18px;
   }
 
+  .rw-order-summary-card {
+    position: static;
+  }
+
   .rw-sidebar-collapsed {
     display: none;
   }
@@ -495,6 +520,11 @@ svg {
 
 /* Mobile Breakpoint (<= 640px) */
 @media (max-width: 640px) {
+  .rw-header-inner {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
   .rw-container,
   .rw-main {
     padding-left: 16px;
@@ -521,15 +551,42 @@ svg {
   }
 
   .rw-hero-box {
-    min-height: 270px;
+    min-height: 260px;
+  }
+
+  .rw-hero-overlay {
+    background: linear-gradient(180deg, rgba(14,50,22,0.88) 0%, rgba(14,50,22,0.94) 100%) !important;
   }
 
   .rw-hero-content {
-    padding: 28px 20px;
+    padding: 24px 18px;
   }
 
   .rw-hero-title {
-    font-size: 25px;
+    font-size: 24px;
+  }
+
+  .rw-hero-subtitle {
+    font-size: 14px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .rw-category-card {
+    padding: 14px 10px !important;
+    gap: 8px !important;
+  }
+
+  .rw-category-img-wrap {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .rw-product-image-box {
+    height: 140px !important;
+  }
+
+  .rw-product-details {
+    padding: 10px 12px !important;
   }
 
   .rw-category-grid {
@@ -575,6 +632,26 @@ svg {
     display: none;
   }
 
+  .rw-mobile-only-unit {
+    display: block;
+  }
+
+  .rw-order-summary-card {
+    padding: 20px 16px;
+  }
+
+  .rw-checkout-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .rw-checkout-actions > button,
+  .rw-checkout-actions > a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
   .rw-cart-item-total {
     grid-column: 2 / 3;
     justify-self: end;
@@ -610,6 +687,17 @@ svg {
   .rw-checkout-step-line {
     width: 16px !important;
     margin: 0 2px !important;
+  }
+}
+
+/* Very Narrow Phones (<= 420px) */
+@media (max-width: 420px) {
+  .rw-header-logo-img {
+    width: 118px !important;
+  }
+
+  .rw-cart-label {
+    display: none;
   }
 }
 

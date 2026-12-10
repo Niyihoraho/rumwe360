@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
-import TrustBadges from "../components/TrustBadges";
 import Footer from "../components/Footer";
 
 export default function AboutPage() {
@@ -22,13 +21,13 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <main style={{ flex: 1, maxWidth: 1100, margin: "0 auto", padding: "48px 24px", width: "100%" }}>
+      <main className="rw-main" style={{ maxWidth: 1100 }}>
         {/* Hero Section */}
         <div style={{ textAlign: "center", marginBottom: 48 }}>
           <span style={{ fontSize: 12, fontWeight: 800, color: "#1a5c2a", textTransform: "uppercase", letterSpacing: "0.06em" }}>
             The Rumwe360 Story
           </span>
-          <h1 style={{ fontSize: 36, fontWeight: 800, color: "#1a1a1a", margin: "8px 0 16px 0" }}>
+          <h1 className="rw-page-title" style={{ fontSize: 36, fontWeight: 800, color: "#1a1a1a", margin: "8px 0 16px 0" }}>
             Connecting Rwandan Farmers Directly to Your Kitchen
           </h1>
           <p style={{ fontSize: 16, color: "#4a5568", maxWidth: 700, margin: "0 auto", lineHeight: 1.7 }}>
@@ -37,7 +36,7 @@ export default function AboutPage() {
         </div>
 
         {/* Feature Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 56 }}>
+        <div className="rw-grid-3" style={{ gap: 24, marginBottom: 56 }}>
           {[
             {
               title: "Farm to Fork in 24 Hours",
@@ -74,13 +73,11 @@ export default function AboutPage() {
 
         {/* Kigali Coverage Banner */}
         <div
+          className="rw-grid-2 rw-card-pad"
           style={{
             background: "linear-gradient(135deg, #1a5c2a 0%, #2d8a3e 100%)",
             borderRadius: 18,
-            padding: "48px",
             color: "white",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
             gap: 40,
             alignItems: "center",
             marginBottom: 56,
@@ -88,7 +85,7 @@ export default function AboutPage() {
         >
           <div>
             <span style={{ background: "rgba(132,204,22,0.25)", color: "#84cc16", fontSize: 11, fontWeight: 800, padding: "4px 12px", borderRadius: 20 }}>
-              KIGALI SERVICE HUBS
+
             </span>
             <h2 style={{ fontSize: 28, fontWeight: 800, margin: "12px 0 16px 0" }}>
               Serving Every Neighborhood Across Kigali
@@ -133,7 +130,6 @@ export default function AboutPage() {
         </div>
       </main>
 
-      <TrustBadges />
       <Footer />
     </div>
   );

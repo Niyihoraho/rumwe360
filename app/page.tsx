@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import Header from "./components/Header";
 import Navbar from "./components/Navbar";
-import TrustBadges from "./components/TrustBadges";
 import Footer from "./components/Footer";
 import { useStore, Product } from "./context/StoreContext";
 
@@ -22,6 +21,7 @@ function HeroSection() {
           sizes="(max-width:1320px) 100vw, 1320px"
         />
         <div
+          className="rw-hero-overlay"
           style={{
             position: "absolute",
             inset: 0,
@@ -41,12 +41,13 @@ function HeroSection() {
               margin: "0 0 10px 0",
             }}
           >
-            Fresh Grocery Express • Kigali
+
           </p>
           <h1 className="rw-hero-title">
             Farm-Fresh Produce & Daily Essentials
           </h1>
           <p
+            className="rw-hero-subtitle"
             style={{
               color: "rgba(255,255,255,0.85)",
               fontSize: 15,
@@ -55,9 +56,9 @@ function HeroSection() {
               maxWidth: 480,
             }}
           >
-            Sourced daily from Rwandan farmers. Delivered straight to your home across Kigali with MTN Mobile Money or card checkout.
+            Sourced daily from Rwandan farmers. Delivered straight to your home across Kigali with MTN Mobile Money
           </p>
-          <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <div className="rw-hero-cta-group" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <Link
               href="/shop"
               style={{
@@ -131,6 +132,7 @@ function PopularCategories() {
           <Link
             key={cat.id}
             href={`/categories/${cat.slug}`}
+            className="rw-category-card"
             style={{
               textDecoration: "none",
               background: "#ffffff",
@@ -153,6 +155,7 @@ function PopularCategories() {
             }}
           >
             <div
+              className="rw-category-img-wrap"
               style={{
                 width: 72,
                 height: 72,
@@ -224,6 +227,7 @@ function ProductCard({ product }: { product: Product }) {
       {/* Product Image */}
       <Link
         href={`/product/${product.id}`}
+        className="rw-product-image-box"
         style={{
           position: "relative",
           background: "#f8fafc",
@@ -270,7 +274,7 @@ function ProductCard({ product }: { product: Product }) {
       </Link>
 
       {/* Details */}
-      <div style={{ padding: "14px", flex: 1, display: "flex", flexDirection: "column" }}>
+      <div className="rw-product-details" style={{ padding: "14px", flex: 1, display: "flex", flexDirection: "column" }}>
         <span style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em", fontWeight: 600, marginBottom: 4 }}>
           {product.category}
         </span>
@@ -373,7 +377,7 @@ export default function HomePage() {
         <PopularCategories />
         <FeaturedProducts />
       </main>
-      <TrustBadges />
+
       <Footer />
     </div>
   );
