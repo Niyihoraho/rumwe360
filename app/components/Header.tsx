@@ -2,22 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useStore } from "../context/StoreContext";
 
 export default function Header() {
-  const { cartCount, categories } = useStore();
+  const { cartCount, categories, products } = useStore();
   const { data: session } = useSession();
   const isCustomer = !!session?.user && (session.user as { role?: string }).role !== "admin";
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("all");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
-  const accountRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 10);
@@ -27,21 +29,76 @@ export default function Header() {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
-        setAccountOpen(false);
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
+  const buildShopUrl = (q: string, cat: string) => {
+    const params = new URLSearchParams();
+    if (q.trim()) params.set("q", q.trim());
+    if (cat !== "all") params.set("category", cat);
+    const qs = params.toString();
+    return qs ? `/shop?${qs}` : "/shop";
+  };
+
+  const instantMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return products
+      .filter((p) => {
+        const matchesCat =
+          selectedCat === "all" ||
+          p.categorySlug === selectedCat ||
+          p.category.toLowerCase() === selectedCat.toLowerCase();
+        if (!matchesCat) return false;
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          (p.subcategoryName && p.subcategoryName.toLowerCase().includes(q)) ||
+          p.description.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 6);
+  }, [products, searchQuery, selectedCat]);
+
+  const handleSearchInputChange = (val: string) => {
+    setSearchQuery(val);
+    setSearchOpen(val.trim().length > 0);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      const targetUrl = buildShopUrl(val, selectedCat);
+      if (pathname === "/shop") {
+        router.replace(targetUrl);
+      } else if (val.trim().length >= 2) {
+        router.push(targetUrl);
+      }
+    }, 300);
+  };
+
+  const handleCategoryChange = (cat: string) => {
+    setSelectedCat(cat);
+    if (pathname === "/shop" || searchQuery.trim()) {
+      router.push(buildShopUrl(searchQuery, cat));
+    }
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!searchQuery.trim() && selectedCat === "all") return;
-    const params = new URLSearchParams();
-    if (searchQuery.trim()) params.set("q", searchQuery.trim());
-    if (selectedCat !== "all") params.set("category", selectedCat);
-    router.push(`/shop?${params.toString()}`);
+    setSearchOpen(false);
+    router.push(buildShopUrl(searchQuery, selectedCat));
   };
 
   return (
@@ -70,11 +127,12 @@ export default function Header() {
           />
         </Link>
 
-        {/* Search Bar with category dropdown, input, search button & cart-logo emblem */}
-        <form
-          onSubmit={handleSearch}
-          className="rw-header-search"
-        >
+        {/* Search Bar with live instant results, category dropdown, input & search button */}
+        <div ref={searchWrapRef} className="rw-header-search-wrap">
+          <form
+            onSubmit={handleSearch}
+            className="rw-header-search"
+          >
           {/* Cart / Store Emblem Icon next to search categories */}
           <div
             className="rw-header-emblem"
@@ -102,7 +160,7 @@ export default function Header() {
           <select
             className="rw-header-cat-select"
             value={selectedCat}
-            onChange={(e) => setSelectedCat(e.target.value)}
+            onChange={(e) => handleCategoryChange(e.target.value)}
             style={{
               height: 42,
               padding: "0 10px",
@@ -118,11 +176,13 @@ export default function Header() {
             }}
           >
             <option value="all">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
+            {categories
+              .filter((c) => !c.parentId)
+              .map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
           </select>
 
           {/* Search Input */}
@@ -131,7 +191,14 @@ export default function Header() {
             id="search-input"
             placeholder="Search fresh fruits, milk, rice..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchInputChange(e.target.value)}
+            onFocus={() => {
+              if (searchQuery.trim().length > 0) setSearchOpen(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSearchOpen(false);
+            }}
+            autoComplete="off"
             style={{
               flex: 1,
               minWidth: 0,
@@ -170,6 +237,98 @@ export default function Header() {
             Search
           </button>
         </form>
+
+          {/* Live Search Suggestions Dropdown */}
+          {searchOpen && searchQuery.trim().length > 0 && (
+            <div
+              style={{
+                position: "absolute",
+                top: "calc(100% + 6px)",
+                left: 0,
+                right: 0,
+                background: "#ffffff",
+                borderRadius: 12,
+                border: "1.5px solid #e2e8f0",
+                boxShadow: "0 14px 32px rgba(0,0,0,0.12)",
+                zIndex: 80,
+                overflow: "hidden",
+              }}
+            >
+              {instantMatches.length === 0 ? (
+                <div style={{ padding: "16px", fontSize: 13, color: "#64748b", textAlign: "center" }}>
+                  No products found for &ldquo;{searchQuery.trim()}&rdquo;
+                </div>
+              ) : (
+                <div>
+                  {instantMatches.map((p) => (
+                    <Link
+                      key={p.id}
+                      href={`/product/${p.id}`}
+                      onClick={() => setSearchOpen(false)}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                        padding: "10px 14px",
+                        textDecoration: "none",
+                        borderBottom: "1px solid #f1f5f9",
+                        background: "#ffffff",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 8,
+                          background: "#f8fafc",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          overflow: "hidden",
+                        }}
+                      >
+                        <Image src={p.image} alt={p.name} width={34} height={34} style={{ objectFit: "contain" }} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#0f172a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {p.name}
+                        </p>
+                        <p style={{ margin: 0, fontSize: 11, color: "#64748b" }}>
+                          {p.category} • {p.unit}
+                        </p>
+                      </div>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: "#1a5c2a", flexShrink: 0 }}>
+                        {p.priceDisplay}
+                      </span>
+                    </Link>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      router.push(buildShopUrl(searchQuery, selectedCat));
+                    }}
+                    style={{
+                      width: "100%",
+                      padding: "10px 14px",
+                      background: "#f0fdf4",
+                      border: "none",
+                      color: "#1a5c2a",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      textAlign: "center",
+                      fontFamily: "inherit",
+                    }}
+                  >
+                    See all results for &ldquo;{searchQuery.trim()}&rdquo; →
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Right Actions: Sign In (desktop), Cart, Mobile Menu Toggle */}
         <div className="rw-header-actions">

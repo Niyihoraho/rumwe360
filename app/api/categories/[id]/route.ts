@@ -18,18 +18,23 @@ export async function GET(
       if (!isNaN(catId)) {
         category = await prisma.category.findUnique({
           where: { id: catId },
-          include: { products: true },
+          include: { products: true, subcategories: true },
         });
       } else {
         category = await prisma.category.findUnique({
           where: { slug: id },
-          include: { products: true },
+          include: { products: true, subcategories: true },
         });
       }
     } else {
-      category = memoryStore
-        .getCategories()
-        .find((c) => c.id === catId || c.slug === id);
+      const cats = memoryStore.getCategories();
+      const found = cats.find((c) => c.id === catId || c.slug === id);
+      if (found) {
+        category = {
+          ...found,
+          subcategories: cats.filter((sub) => sub.parentId === found.id),
+        };
+      }
     }
 
     if (!category) {
@@ -67,6 +72,12 @@ export async function PATCH(
     if (body.description !== undefined) dataToUpdate.description = String(body.description).trim();
     if (body.image !== undefined) dataToUpdate.image = String(body.image).trim();
     if (body.bg !== undefined) dataToUpdate.bg = String(body.bg).trim();
+    if (body.parentId !== undefined) {
+      dataToUpdate.parentId =
+        body.parentId !== null && body.parentId !== "" && !isNaN(Number(body.parentId))
+          ? Number(body.parentId)
+          : null;
+    }
 
     let updated: any = null;
 
@@ -87,19 +98,29 @@ export async function PATCH(
 
       // If name or slug changed, sync linked products
       if (dataToUpdate.name || dataToUpdate.slug) {
-        const productUpdates: any = {};
-        if (dataToUpdate.name) productUpdates.categoryName = dataToUpdate.name;
-        if (dataToUpdate.slug) productUpdates.categorySlug = dataToUpdate.slug;
+        if (current.parentId) {
+          const subUpdates: any = {};
+          if (dataToUpdate.name) subUpdates.subcategoryName = dataToUpdate.name;
+          if (dataToUpdate.slug) subUpdates.subcategorySlug = dataToUpdate.slug;
+          await prisma.product.updateMany({
+            where: { subcategorySlug: current.slug },
+            data: subUpdates,
+          });
+        } else {
+          const productUpdates: any = {};
+          if (dataToUpdate.name) productUpdates.categoryName = dataToUpdate.name;
+          if (dataToUpdate.slug) productUpdates.categorySlug = dataToUpdate.slug;
 
-        await prisma.product.updateMany({
-          where: {
-            OR: [
-              { categoryId: current.id },
-              { categorySlug: current.slug },
-            ],
-          },
-          data: productUpdates,
-        });
+          await prisma.product.updateMany({
+            where: {
+              OR: [
+                { categoryId: current.id },
+                { categorySlug: current.slug },
+              ],
+            },
+            data: productUpdates,
+          });
+        }
       }
     }
 
@@ -175,7 +196,10 @@ export async function DELETE(
     }
 
     // Keep memoryStore in sync
-    const cats = memoryStore.getCategories().filter((c) => c.id !== catId && c.slug !== id);
+    const cats = memoryStore
+      .getCategories()
+      .filter((c) => c.id !== catId && c.slug !== id)
+      .map((c) => (c.parentId === catId ? { ...c, parentId: null } : c));
     memoryStore.setCategories(cats);
 
     try {

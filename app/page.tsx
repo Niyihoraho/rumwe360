@@ -102,6 +102,9 @@ function HeroSection() {
 
 function PopularCategories() {
   const { categories } = useStore();
+  const [showAll, setShowAll] = useState(false);
+  const topCategories = categories.filter((c) => !c.parentId);
+  const visibleCategories = showAll ? topCategories : topCategories.slice(0, 6);
 
   return (
     <section className="rw-container" style={{ marginBottom: 44 }}>
@@ -114,77 +117,88 @@ function PopularCategories() {
             Select a grocery department to browse inventory
           </p>
         </div>
-        <Link
-          href="/categories"
-          style={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: "#1a5c2a",
-            textDecoration: "none",
-          }}
-        >
-          All Categories ({categories.length})
-        </Link>
+        {topCategories.length > 6 && (
+          <button
+            type="button"
+            id="toggle-all-categories-btn"
+            onClick={() => setShowAll((prev) => !prev)}
+            style={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: "#1a5c2a",
+              background: "#f0fdf4",
+              border: "1px solid #bbf7d0",
+              borderRadius: 8,
+              padding: "7px 14px",
+              cursor: "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            {showAll ? "Hide" : `View All (${topCategories.length})`}
+          </button>
+        )}
       </div>
 
       <div className="rw-category-grid">
-        {categories.map((cat) => (
-          <Link
-            key={cat.id}
-            href={`/categories/${cat.slug}`}
-            className="rw-category-card"
-            style={{
-              textDecoration: "none",
-              background: "#ffffff",
-              borderRadius: 12,
-              padding: "20px 14px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 12,
-              border: "1.5px solid #e2e8f0",
-              transition: "border-color 0.15s, box-shadow 0.15s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#1a5c2a";
-              e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.05)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#e2e8f0";
-              e.currentTarget.style.boxShadow = "none";
-            }}
-          >
-            <div
-              className="rw-category-img-wrap"
-              style={{
-                width: 72,
-                height: 72,
-                borderRadius: "50%",
-                overflow: "hidden",
-                background: "#f8fafc",
-                position: "relative",
-              }}
-            >
-              <Image
-                src={cat.image}
-                alt={cat.name}
-                width={72}
-                height={72}
-                style={{ objectFit: "cover", width: "100%", height: "100%" }}
-              />
-            </div>
-            <div style={{ textAlign: "center" }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", margin: "0 0 2px 0", lineHeight: 1.3 }}>
-                {cat.name}
-              </p>
-              {cat.itemCount !== undefined && (
-                <span style={{ fontSize: 11, color: "#64748b" }}>
-                  {cat.itemCount} items
-                </span>
-              )}
-            </div>
-          </Link>
-        ))}
+          {
+            visibleCategories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/categories/${cat.slug}`}
+                className="rw-category-card"
+                style={{
+                  textDecoration: "none",
+                  background: "#ffffff",
+                  borderRadius: 12,
+                  padding: "20px 14px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 12,
+                  border: "1.5px solid #e2e8f0",
+                  transition: "border-color 0.15s, box-shadow 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = "#1a5c2a";
+                  e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.05)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "#e2e8f0";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              >
+                <div
+                  className="rw-category-img-wrap"
+                  style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: "50%",
+                    overflow: "hidden",
+                    background: "#f8fafc",
+                    position: "relative",
+                  }}
+                >
+                  <Image
+                    src={cat.image}
+                    alt={cat.name}
+                    width={72}
+                    height={72}
+                    style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                  />
+                </div>
+                <div style={{ textAlign: "center" }}>
+                  <p style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", margin: "0 0 2px 0", lineHeight: 1.3 }}>
+                    {cat.name}
+                  </p>
+                  {cat.itemCount !== undefined && (
+                    <span style={{ fontSize: 11, color: "#64748b" }}>
+                      {cat.itemCount} items
+                    </span>
+                  )}
+                </div>
+              </Link>
+            ))
+          }
       </div>
     </section>
   );

@@ -8,6 +8,8 @@ export type Product = {
   category: string;
   categoryName?: string;
   categorySlug: string;
+  subcategoryName?: string | null;
+  subcategorySlug?: string | null;
   price: number;
   priceDisplay: string;
   rating: number;
@@ -30,6 +32,8 @@ export type Category = {
   description: string;
   image: string;
   bg: string;
+  parentId?: number | null;
+  subcategories?: Category[];
   itemCount?: number;
 };
 

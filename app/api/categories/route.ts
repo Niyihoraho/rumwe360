@@ -10,10 +10,22 @@ export async function GET() {
 
     if (dbConnected) {
       const dbCategories = await prisma.category.findMany({
-        include: { _count: { select: { products: true } } },
+        include: {
+          _count: { select: { products: true } },
+          subcategories: { orderBy: { id: "asc" } },
+        },
         orderBy: { id: "asc" },
       });
-      // Map product count
+      const subCounts = await prisma.product.groupBy({
+        by: ["subcategorySlug"],
+        _count: { _all: true },
+        where: { subcategorySlug: { not: null } },
+      });
+      const subCountMap = new Map<string, number>();
+      for (const row of subCounts) {
+        if (row.subcategorySlug) subCountMap.set(row.subcategorySlug, row._count._all);
+      }
+
       categories = dbCategories.map((c) => ({
         id: c.id,
         name: c.name,
@@ -21,17 +33,44 @@ export async function GET() {
         description: c.description || "",
         image: c.image,
         bg: c.bg || "#f0fdf4",
-        itemCount: c._count?.products || 0,
+        parentId: c.parentId ?? null,
+        itemCount: c.parentId ? (subCountMap.get(c.slug) ?? c._count?.products ?? 0) : (c._count?.products || 0),
+        subcategories: (c.subcategories || []).map((sub) => ({
+          id: sub.id,
+          name: sub.name,
+          slug: sub.slug,
+          description: sub.description || "",
+          image: sub.image,
+          bg: sub.bg || "#f0fdf4",
+          parentId: sub.parentId ?? c.id,
+          itemCount: subCountMap.get(sub.slug) ?? 0,
+        })),
       }));
     } else {
       const cats = memoryStore.getCategories();
       const prods = memoryStore.getProducts();
-      categories = cats.map((c) => ({
-        ...c,
-        itemCount: prods.filter(
-          (p) => p.categorySlug === c.slug || p.categoryName === c.name || p.category === c.name
-        ).length,
-      }));
+      categories = cats.map((c) => {
+        const parentId = c.parentId ?? null;
+        const children = cats
+          .filter((sub) => sub.parentId === c.id)
+          .map((sub) => ({
+            ...sub,
+            parentId: c.id,
+            itemCount: prods.filter(
+              (p) => p.subcategorySlug === sub.slug || p.categorySlug === sub.slug
+            ).length,
+          }));
+        return {
+          ...c,
+          parentId,
+          itemCount: parentId
+            ? prods.filter((p) => p.subcategorySlug === c.slug || p.categorySlug === c.slug).length
+            : prods.filter(
+                (p) => p.categorySlug === c.slug || p.categoryName === c.name || p.category === c.name
+              ).length,
+          subcategories: children,
+        };
+      });
     }
 
     return NextResponse.json(
@@ -51,7 +90,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, slug, description, image, bg } = body;
+    const { name, slug, description, image, bg, parentId } = body;
 
     if (!name || !name.trim()) {
       return NextResponse.json(
@@ -68,6 +107,10 @@ export async function POST(request: NextRequest) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
     ).trim();
+    const parsedParentId =
+      parentId !== undefined && parentId !== null && parentId !== ""
+        ? Number(parentId)
+        : null;
 
     const dbConnected = await isDatabaseConnected();
     let newCategory: any;
@@ -80,9 +123,10 @@ export async function POST(request: NextRequest) {
           description: description ? String(description).trim() : "",
           image: image ? String(image).trim() : "/image/product-bananas.jpg",
           bg: bg ? String(bg).trim() : "#f0fdf4",
+          parentId: parsedParentId && !isNaN(parsedParentId) ? parsedParentId : null,
         },
       });
-      newCategory = { ...newCategory, itemCount: 0 };
+      newCategory = { ...newCategory, itemCount: 0, subcategories: [] };
     } else {
       newCategory = {
         id: Date.now(),
@@ -91,7 +135,9 @@ export async function POST(request: NextRequest) {
         description: description ? String(description).trim() : "",
         image: image ? String(image).trim() : "/image/product-bananas.jpg",
         bg: bg ? String(bg).trim() : "#f0fdf4",
+        parentId: parsedParentId && !isNaN(parsedParentId) ? parsedParentId : null,
         itemCount: 0,
+        subcategories: [],
       };
     }
 

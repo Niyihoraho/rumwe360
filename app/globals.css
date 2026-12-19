@@ -103,9 +103,15 @@ svg {
   flex-wrap: wrap;
 }
 
-.rw-header-search {
+.rw-header-search-wrap {
   flex: 1 1 320px;
   max-width: 620px;
+  position: relative;
+  min-width: 0;
+}
+
+.rw-header-search {
+  width: 100%;
   display: flex;
   align-items: center;
   position: relative;
@@ -422,7 +428,7 @@ svg {
     width: 132px !important;
   }
 
-  .rw-header-search {
+  .rw-header-search-wrap {
     order: 3;
     flex: 1 1 100%;
     max-width: 100%;

@@ -33,14 +33,19 @@ export default function CategoriesPage() {
             Buy by Categories
           </h1>
           <p style={{ fontSize: 15, color: "#718096", maxWidth: 600, lineHeight: 1.5 }}>
-            Browse through our wide selection of freshly harvested Rwandan produce, kitchen staples, dairy, beverages, and household provisions.
+            Browse through our wide selection of freshly harvested Rwandan produce, kitchen staples, alcohol, soft drinks, and household provisions.
           </p>
         </div>
 
         {/* Categories Grid */}
         <div className="rw-categories-page-grid">
-          {categories.map((cat) => {
+          {categories
+            .filter((cat) => !cat.parentId)
+            .map((cat) => {
             const count = products.filter((p) => p.categorySlug === cat.slug || p.category.toLowerCase() === cat.name.toLowerCase()).length;
+            const subs = cat.subcategories && cat.subcategories.length > 0
+              ? cat.subcategories
+              : categories.filter((c) => c.parentId === cat.id);
             return (
               <div
                 key={cat.id}
@@ -107,9 +112,31 @@ export default function CategoriesPage() {
                       {count} {count === 1 ? "Product" : "Products"}
                     </span>
                   </div>
-                  <p style={{ fontSize: 13, color: "#718096", lineHeight: 1.5, marginBottom: 16 }}>
+                  <p style={{ fontSize: 13, color: "#718096", lineHeight: 1.5, marginBottom: subs.length > 0 ? 12 : 16 }}>
                     {cat.description}
                   </p>
+                  {subs.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+                      {subs.map((sub) => (
+                        <Link
+                          key={sub.id}
+                          href={`/categories/${cat.slug}?sub=${sub.slug}`}
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 700,
+                            color: "#1a5c2a",
+                            background: "#f0fdf4",
+                            border: "1px solid #bbf7d0",
+                            borderRadius: 999,
+                            padding: "4px 10px",
+                            textDecoration: "none",
+                          }}
+                        >
+                          {sub.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                   <Link
                     href={`/categories/${cat.slug}`}
                     style={{

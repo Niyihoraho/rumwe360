@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useMemo, Suspense } from "react";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
@@ -201,15 +201,14 @@ function ProductCard({ product }: { product: Product }) {
   );
 }
 
-function ShopContent() {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") || "";
-  const initialCategory = searchParams.get("category") || "all";
+function ShopContent({ initialQuery, initialCategory }: { initialQuery: string; initialCategory: string }) {
+  const router = useRouter();
 
   const { products, categories } = useStore();
 
   const [search, setSearch] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
   const [priceRange, setPriceRange] = useState<"all" | "under2k" | "2k-5k" | "above5k">("all");
   const [freshOnly, setFreshOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
@@ -240,6 +239,14 @@ function ShopContent() {
       );
     }
 
+    if (selectedSubcategory !== "all") {
+      list = list.filter(
+        (p) =>
+          p.subcategorySlug === selectedSubcategory ||
+          p.subcategoryName?.toLowerCase() === selectedSubcategory.toLowerCase()
+      );
+    }
+
     if (freshOnly) {
       list = list.filter((p) => p.fresh);
     }
@@ -261,7 +268,7 @@ function ShopContent() {
     }
 
     return list;
-  }, [products, search, selectedCategory, freshOnly, priceRange, sortBy]);
+  }, [products, search, selectedCategory, selectedSubcategory, freshOnly, priceRange, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / itemsPerPage));
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -279,10 +286,12 @@ function ShopContent() {
   const clearFilters = () => {
     setSearch("");
     setSelectedCategory("all");
+    setSelectedSubcategory("all");
     setPriceRange("all");
     setFreshOnly(false);
     setSortBy("featured");
     setCurrentPage(1);
+    router.replace("/shop");
   };
 
   return (
@@ -375,7 +384,10 @@ function ShopContent() {
             </label>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <button
-                onClick={() => setSelectedCategory("all")}
+                onClick={() => {
+                  setSelectedCategory("all");
+                  setSelectedSubcategory("all");
+                }}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -395,31 +407,66 @@ function ShopContent() {
                 <span>{products.length}</span>
               </button>
 
-              {categories.map((c) => {
+              {categories
+                .filter((c) => !c.parentId)
+                .map((c) => {
                 const count = products.filter((p) => p.categorySlug === c.slug).length;
                 const isSelected = selectedCategory === c.slug;
+                const subs = c.subcategories && c.subcategories.length > 0
+                  ? c.subcategories
+                  : categories.filter((sub) => sub.parentId === c.id);
                 return (
-                  <button
-                    key={c.id}
-                    onClick={() => setSelectedCategory(c.slug)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "8px 10px",
-                      borderRadius: 6,
-                      border: "none",
-                      background: isSelected ? "#f0fdf4" : "transparent",
-                      color: isSelected ? "#1a5c2a" : "#4a5568",
-                      fontWeight: isSelected ? 700 : 500,
-                      fontSize: 13,
-                      cursor: "pointer",
-                      textAlign: "left",
-                    }}
-                  >
-                    <span>{c.name}</span>
-                    <span style={{ fontSize: 11, color: "#a0aec0" }}>{count}</span>
-                  </button>
+                  <div key={c.id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <button
+                      onClick={() => {
+                        setSelectedCategory(c.slug);
+                        setSelectedSubcategory("all");
+                      }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "8px 10px",
+                        borderRadius: 6,
+                        border: "none",
+                        background: isSelected ? "#f0fdf4" : "transparent",
+                        color: isSelected ? "#1a5c2a" : "#4a5568",
+                        fontWeight: isSelected ? 700 : 500,
+                        fontSize: 13,
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <span>{c.name}</span>
+                      <span style={{ fontSize: 11, color: "#a0aec0" }}>{count}</span>
+                    </button>
+                    {isSelected && subs.length > 0 && (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingLeft: 14, borderLeft: "2px solid #bbf7d0", marginLeft: 10 }}>
+                        {subs.map((sub) => {
+                          const subActive = selectedSubcategory === sub.slug;
+                          return (
+                            <button
+                              key={sub.id}
+                              onClick={() => setSelectedSubcategory(subActive ? "all" : sub.slug)}
+                              style={{
+                                padding: "6px 10px",
+                                borderRadius: 6,
+                                border: "none",
+                                background: subActive ? "#1a5c2a" : "transparent",
+                                color: subActive ? "#ffffff" : "#475569",
+                                fontWeight: subActive ? 700 : 500,
+                                fontSize: 12,
+                                cursor: "pointer",
+                                textAlign: "left",
+                              }}
+                            >
+                              {sub.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -442,7 +489,7 @@ function ShopContent() {
                     type="radio"
                     name="priceRange"
                     checked={priceRange === p.id}
-                    onChange={() => setPriceRange(p.id as any)}
+                    onChange={() => setPriceRange(p.id as "all" | "under2k" | "2k-5k" | "above5k")}
                     style={{ accentColor: "#1a5c2a", cursor: "pointer" }}
                   />
                   {p.label}
@@ -526,7 +573,7 @@ function ShopContent() {
                 <span style={{ fontSize: 13, color: "#718096", fontWeight: 600 }}>Sort By:</span>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as "featured" | "price-asc" | "price-desc" | "rating")}
                   style={{
                     height: 38,
                     padding: "0 12px",
@@ -672,6 +719,13 @@ function ShopContent() {
   );
 }
 
+function ShopContentWrapper() {
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
+  const urlCategory = searchParams.get("category") || "all";
+  return <ShopContent key={`${urlQuery}|${urlCategory}`} initialQuery={urlQuery} initialCategory={urlCategory} />;
+}
+
 export default function ShopPage() {
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#fbfbfa" }}>
@@ -689,7 +743,7 @@ export default function ShopPage() {
 
       <main style={{ flex: 1 }}>
         <Suspense fallback={<div style={{ padding: 40, textAlign: "center" }}>Loading Shop...</div>}>
-          <ShopContent />
+          <ShopContentWrapper />
         </Suspense>
       </main>
 

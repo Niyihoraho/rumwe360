@@ -40,7 +40,13 @@ export default function AdminCategoriesPage() {
     description: "",
     image: CATEGORY_IMAGE_PRESETS[0].path,
     bg: "#f0fdf4",
+    parentId: null as number | null,
   });
+
+  const parentCategories = useMemo(
+    () => categories.filter((c) => !c.parentId),
+    [categories]
+  );
 
   const showFeedback = (type: "success" | "error", text: string) => {
     setFeedbackMsg({ type, text });
@@ -65,6 +71,7 @@ export default function AdminCategoriesPage() {
       description: "",
       image: CATEGORY_IMAGE_PRESETS[0].path,
       bg: "#f0fdf4",
+      parentId: null,
     });
     setEditingCategory(null);
     setIsFormOpen(true);
@@ -77,6 +84,7 @@ export default function AdminCategoriesPage() {
       description: cat.description,
       image: cat.image,
       bg: cat.bg || "#f0fdf4",
+      parentId: cat.parentId ?? null,
     });
     setEditingCategory(cat);
     setIsFormOpen(true);
@@ -112,6 +120,7 @@ export default function AdminCategoriesPage() {
           description: form.description.trim(),
           image: form.image,
           bg: form.bg,
+          parentId: form.parentId,
         });
         showFeedback("success", `Category "${form.name}" updated successfully!`);
       } else {
@@ -121,6 +130,7 @@ export default function AdminCategoriesPage() {
           description: form.description.trim(),
           image: form.image,
           bg: form.bg,
+          parentId: form.parentId,
         });
         showFeedback("success", `Category "${form.name}" created successfully!`);
       }
@@ -274,8 +284,11 @@ export default function AdminCategoriesPage() {
               </tr>
             ) : (
               filteredCategories.map((cat) => {
-                const count = products.filter(
-                  (p) => p.categorySlug === cat.slug || p.category.toLowerCase() === cat.name.toLowerCase()
+                const parentCat = cat.parentId ? categories.find((c) => c.id === cat.parentId) : null;
+                const count = products.filter((p) =>
+                  cat.parentId
+                    ? p.subcategorySlug === cat.slug
+                    : p.categorySlug === cat.slug || p.category.toLowerCase() === cat.name.toLowerCase()
                 ).length;
 
                 return (
@@ -305,7 +318,14 @@ export default function AdminCategoriesPage() {
                             }}
                           />
                         </div>
-                        <span style={{ fontWeight: 800, color: "#0f172a" }}>{cat.name}</span>
+                        <div>
+                          <span style={{ fontWeight: 800, color: "#0f172a", display: "block" }}>{cat.name}</span>
+                          {parentCat && (
+                            <span style={{ fontSize: 11, fontWeight: 700, color: "#1a5c2a", background: "#f0fdf4", padding: "2px 8px", borderRadius: 999, display: "inline-block", marginTop: 3 }}>
+                              Subcategory of {parentCat.name}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td style={{ padding: "14px 16px", color: "#1a5c2a", fontFamily: "monospace", fontSize: 12 }}>
@@ -431,6 +451,24 @@ export default function AdminCategoriesPage() {
                   placeholder="dairy-eggs"
                   style={inp}
                 />
+              </div>
+
+              <div>
+                <label style={lbl}>Parent Category (Optional — leave as Main Category or nest under one)</label>
+                <select
+                  value={form.parentId ?? ""}
+                  onChange={(e) => setForm({ ...form, parentId: e.target.value ? Number(e.target.value) : null })}
+                  style={inp}
+                >
+                  <option value="">None (Main Top-Level Category)</option>
+                  {parentCategories
+                    .filter((c) => c.id !== editingCategory?.id)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
               </div>
 
               <div>

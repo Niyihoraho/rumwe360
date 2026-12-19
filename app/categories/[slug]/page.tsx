@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState, useMemo } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { useState, useMemo, Suspense } from "react";
 import Header from "../../components/Header";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
@@ -201,30 +201,64 @@ function ProductCard({ product }: { product: Product }) {
   );
 }
 
-export default function CategoryDetailPage() {
+function CategoryDetailContent() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const slug = typeof params?.slug === "string" ? params.slug : Array.isArray(params?.slug) ? params.slug[0] : "";
+  const urlSub = searchParams.get("sub") || "all";
   const { categories, products } = useStore();
 
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
   const [freshOnly, setFreshOnly] = useState(false);
+  const [selectedSub, setSelectedSub] = useState<string | null>(null);
 
-  const category = categories.find((c) => c.slug === slug) || {
-    id: 0,
-    name: slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
-    slug: slug,
-    description: "Browse quality products in this category.",
-    image: "/image/product-bananas.jpg",
-    bg: "#f0fdf4",
-  };
+  const matchedCat = categories.find((c) => c.slug === slug);
+  const parentCat = matchedCat?.parentId
+    ? categories.find((c) => c.id === matchedCat.parentId)
+    : matchedCat;
+
+  const category = useMemo(
+    () =>
+      parentCat || {
+        id: 0,
+        name: slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
+        slug: slug,
+        description: "Browse quality products in this category.",
+        image: "/image/product-bananas.jpg",
+        bg: "#f0fdf4",
+        parentId: null,
+        subcategories: [],
+      },
+    [parentCat, slug]
+  );
+
+  const subcategories = useMemo(() => {
+    if (!category.id) return [];
+    if (category.subcategories && category.subcategories.length > 0) {
+      return category.subcategories;
+    }
+    return categories.filter((c) => c.parentId === category.id);
+  }, [categories, category]);
+
+  const activeSub =
+    selectedSub ??
+    (matchedCat?.parentId ? matchedCat.slug : urlSub !== "all" ? urlSub : "all");
 
   const filteredProducts = useMemo(() => {
     let list = products.filter(
       (p: Product) =>
-        p.categorySlug === slug ||
+        p.categorySlug === category.slug ||
         p.category.toLowerCase() === category.name.toLowerCase() ||
         slug === "all"
     );
+
+    if (activeSub && activeSub !== "all") {
+      list = list.filter(
+        (p: Product) =>
+          p.subcategorySlug === activeSub ||
+          p.subcategoryName?.toLowerCase() === activeSub.toLowerCase()
+      );
+    }
 
     if (freshOnly) {
       list = list.filter((p: Product) => p.fresh);
@@ -239,7 +273,7 @@ export default function CategoryDetailPage() {
     }
 
     return list;
-  }, [products, slug, category.name, freshOnly, sortBy]);
+  }, [products, slug, category.slug, category.name, activeSub, freshOnly, sortBy]);
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#fbfbfa" }}>
@@ -309,6 +343,52 @@ export default function CategoryDetailPage() {
           </div>
         </div>
 
+        {/* Subcategory Filter Pills (shown only if this category has subcategories) */}
+        {subcategories.length > 0 && (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
+            <button
+              type="button"
+              onClick={() => setSelectedSub("all")}
+              style={{
+                padding: "8px 16px",
+                borderRadius: 999,
+                border: activeSub === "all" ? "1.5px solid #1a5c2a" : "1.5px solid #e2e8f0",
+                background: activeSub === "all" ? "#1a5c2a" : "#ffffff",
+                color: activeSub === "all" ? "#ffffff" : "#334155",
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              All {category.name}
+            </button>
+            {subcategories.map((sub) => {
+              const isSelected = activeSub === sub.slug;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setSelectedSub(sub.slug)}
+                  style={{
+                    padding: "8px 16px",
+                    borderRadius: 999,
+                    border: isSelected ? "1.5px solid #1a5c2a" : "1.5px solid #e2e8f0",
+                    background: isSelected ? "#1a5c2a" : "#ffffff",
+                    color: isSelected ? "#ffffff" : "#334155",
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  {sub.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div
           style={{
             background: "white",
@@ -342,7 +422,7 @@ export default function CategoryDetailPage() {
             <span style={{ fontSize: 13, color: "#718096", fontWeight: 600 }}>Sort By:</span>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
+              onChange={(e) => setSortBy(e.target.value as "featured" | "price-asc" | "price-desc" | "rating")}
               style={{
                 height: 38,
                 padding: "0 12px",
@@ -400,5 +480,13 @@ export default function CategoryDetailPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function CategoryDetailPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: 60, textAlign: "center", color: "#64748b" }}>Loading category...</div>}>
+      <CategoryDetailContent />
+    </Suspense>
   );
 }

@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
+    const subcategory = searchParams.get("subcategory");
     const q = searchParams.get("q")?.toLowerCase();
     const fresh = searchParams.get("fresh") === "true";
     const sort = searchParams.get("sort");
@@ -36,6 +37,9 @@ export async function GET(request: NextRequest) {
       if (category && category !== "all") {
         where.categorySlug = category;
       }
+      if (subcategory && subcategory !== "all") {
+        where.subcategorySlug = subcategory;
+      }
       if (fresh) {
         where.fresh = true;
       }
@@ -44,6 +48,7 @@ export async function GET(request: NextRequest) {
           { name: { contains: q, mode: "insensitive" } },
           { description: { contains: q, mode: "insensitive" } },
           { categoryName: { contains: q, mode: "insensitive" } },
+          { subcategoryName: { contains: q, mode: "insensitive" } },
         ];
       }
 
@@ -78,6 +83,11 @@ export async function GET(request: NextRequest) {
           (p) => p.categorySlug === category || p.categoryName === category || p.category === category
         );
       }
+      if (subcategory && subcategory !== "all") {
+        allProds = allProds.filter(
+          (p) => p.subcategorySlug === subcategory || p.subcategoryName === subcategory
+        );
+      }
       if (fresh) {
         allProds = allProds.filter((p) => p.fresh);
       }
@@ -87,7 +97,8 @@ export async function GET(request: NextRequest) {
             p.name.toLowerCase().includes(q) ||
             p.description?.toLowerCase().includes(q) ||
             p.categoryName?.toLowerCase().includes(q) ||
-            p.category?.toLowerCase().includes(q)
+            p.category?.toLowerCase().includes(q) ||
+            p.subcategoryName?.toLowerCase().includes(q)
         );
       }
       if (sort === "price-asc") allProds.sort((a, b) => a.price - b.price);
@@ -143,6 +154,8 @@ export async function POST(request: NextRequest) {
       category,
       categoryName,
       categorySlug,
+      subcategoryName,
+      subcategorySlug,
       price,
       unit,
       origin,
@@ -165,6 +178,8 @@ export async function POST(request: NextRequest) {
     const dbConnected = await isDatabaseConnected();
     const finalCategoryName = (categoryName || category || "Fruits & Vegetables").trim();
     const finalCategorySlug = (categorySlug || "fruits-vegetables").trim();
+    const finalSubcategoryName = subcategoryName ? String(subcategoryName).trim() : null;
+    const finalSubcategorySlug = subcategorySlug ? String(subcategorySlug).trim() : null;
     const parsedStock = Number(stockCount) >= 0 ? Number(stockCount) : 50;
 
     let newProduct: any;
@@ -180,6 +195,8 @@ export async function POST(request: NextRequest) {
           name: String(name).trim(),
           categoryName: finalCategoryName,
           categorySlug: finalCategorySlug,
+          subcategoryName: finalSubcategoryName,
+          subcategorySlug: finalSubcategorySlug,
           categoryId: cat?.id || null,
           price: priceNum,
           priceDisplay,
@@ -210,6 +227,8 @@ export async function POST(request: NextRequest) {
         category: finalCategoryName,
         categoryName: finalCategoryName,
         categorySlug: finalCategorySlug,
+        subcategoryName: finalSubcategoryName,
+        subcategorySlug: finalSubcategorySlug,
         price: priceNum,
         priceDisplay,
         unit: unit ? String(unit).trim() : "1 kg",

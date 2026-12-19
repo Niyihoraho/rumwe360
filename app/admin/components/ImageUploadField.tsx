@@ -417,58 +417,6 @@ export function ImageUploadField({
         </div>
       )}
 
-      {/* OPTIONAL TOGGLE: Enter Image Link or Choose Preset */}
-      <div style={{ display: "flex", gap: 14, marginTop: 4 }}>
-        <button
-          type="button"
-          onClick={() => {
-            setShowOptionalLink(!showOptionalLink);
-            setShowPresets(false);
-          }}
-          style={{
-            background: "none",
-            border: "none",
-            color: showOptionalLink ? "#1a5c2a" : "#64748b",
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: "pointer",
-            padding: 0,
-            textDecoration: "underline",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <span>🔗</span>
-          <span>{showOptionalLink ? "Hide link option" : "Optional: Paste image link instead"}</span>
-        </button>
-
-        {presets.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setShowPresets(!showPresets);
-              setShowOptionalLink(false);
-            }}
-            style={{
-              background: "none",
-              border: "none",
-              color: showPresets ? "#1a5c2a" : "#64748b",
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: "pointer",
-              padding: 0,
-              textDecoration: "underline",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            <span>🖼️</span>
-            <span>{showPresets ? "Hide presets" : "Optional: Choose from preset gallery"}</span>
-          </button>
-        )}
-      </div>
 
       {/* Optional Link Input Panel */}
       {showOptionalLink && (

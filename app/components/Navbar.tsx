@@ -7,7 +7,8 @@ const navLinks = [
   { label: "Shop All", href: "/shop" },
   { label: "Fruits & Vegetables", href: "/categories/fruits-vegetables" },
   { label: "Groceries", href: "/categories/groceries" },
-  { label: "Beverages", href: "/categories/beverages" },
+  { label: "Alcohol", href: "/categories/alcohol" },
+  { label: "Soft Drinks", href: "/categories/soft-drinks" },
   { label: "Household", href: "/categories/household" },
   { label: "Personal Care", href: "/categories/personal-care" },
 ];

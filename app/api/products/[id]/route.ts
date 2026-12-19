@@ -95,6 +95,13 @@ export async function PATCH(
       dataToUpdate.categorySlug = slug;
     }
 
+    if (body.subcategoryName !== undefined) {
+      dataToUpdate.subcategoryName = body.subcategoryName ? String(body.subcategoryName).trim() : null;
+    }
+    if (body.subcategorySlug !== undefined) {
+      dataToUpdate.subcategorySlug = body.subcategorySlug ? String(body.subcategorySlug).trim() : null;
+    }
+
     let updated: any = null;
 
     if (dbConnected) {

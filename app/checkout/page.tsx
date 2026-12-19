@@ -49,6 +49,13 @@ export default function CheckoutPage() {
   const deliveryFee = 1500;
   const total = subtotal + deliveryFee;
 
+  const goToStep = (nextStep: Step) => {
+    setStep(nextStep);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  };
+
   // Redirect if cart is empty and order not placed yet
   useEffect(() => {
     if (cart.length === 0 && step !== "confirmation") {
@@ -120,7 +127,7 @@ export default function CheckoutPage() {
       });
 
       setCreatedOrder(newOrder);
-      setStep("confirmation");
+      goToStep("confirmation");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Please try again.";
       alert("Failed to place order: " + msg);
@@ -284,17 +291,6 @@ export default function CheckoutPage() {
                     />
                     {errors.phone && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.phone}</span>}
                   </div>
-                  <div>
-                    <label style={lbl}>Email Address *</label>
-                    <input
-                      type="email"
-                      value={shipping.email}
-                      onChange={(e) => setShipping({ ...shipping, email: e.target.value })}
-                      style={inp(!!errors.email)}
-                      placeholder="name@example.com"
-                    />
-                    {errors.email && <span style={{ color: "#e53e3e", fontSize: 11 }}>{errors.email}</span>}
-                  </div>
                 </div>
 
                 <div className="rw-grid-3" style={{ marginBottom: 16 }}>
@@ -359,7 +355,7 @@ export default function CheckoutPage() {
                         if (!payment.momoNumber && shipping.phone) {
                           setPayment((p) => ({ ...p, momoNumber: shipping.phone }));
                         }
-                        setStep("payment");
+                        goToStep("payment");
                       }
                     }}
                     style={{
@@ -537,12 +533,7 @@ export default function CheckoutPage() {
                         marginBottom: 16,
                       }}
                     >
-                      <p style={{ margin: "0 0 4px 0", fontSize: 13, fontWeight: 800, color: "#c2410c" }}>
-                        ⚡ Already paid on Momo code?
-                      </p>
-                      <p style={{ margin: 0, fontSize: 12.5, color: "#475569", lineHeight: 1.45 }}>
-                        If you have already paid on Momo code <strong>*182*8*1*53533#</strong>, press the <strong>&quot;Place Order&quot;</strong> button below to confirm. Our team will verify your transaction and dispatch immediately!
-                      </p>
+
                     </div>
 
                     {/* Optional Payer Phone & MoMo Reference Input */}
@@ -635,7 +626,7 @@ export default function CheckoutPage() {
               <div className="rw-checkout-actions">
                 <button
                   type="button"
-                  onClick={() => setStep("details")}
+                  onClick={() => goToStep("details")}
                   style={{ background: "none", border: "none", color: "#718096", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: "10px 4px" }}
                 >
                   ← Back to Review & Delivery

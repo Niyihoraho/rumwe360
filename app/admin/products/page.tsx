@@ -44,6 +44,8 @@ export default function AdminProductsPage() {
     name: "",
     category: "Fruits & Vegetables",
     categorySlug: "fruits-vegetables",
+    subcategoryName: "",
+    subcategorySlug: "",
     price: 2000,
     unit: "1 kg",
     origin: "Musanze, Rwanda",
@@ -52,6 +54,18 @@ export default function AdminProductsPage() {
     image: "/image/product-bananas.jpg",
     description: "",
   });
+
+  const topLevelCategories = useMemo(
+    () => categories.filter((c) => !c.parentId),
+    [categories]
+  );
+
+  const availableSubcategories = useMemo(() => {
+    const parent = topLevelCategories.find((c) => c.slug === form.categorySlug);
+    if (!parent) return [];
+    if (parent.subcategories && parent.subcategories.length > 0) return parent.subcategories;
+    return categories.filter((c) => c.parentId === parent.id);
+  }, [topLevelCategories, categories, form.categorySlug]);
 
   const showFeedback = (type: "success" | "error", text: string) => {
     setFeedbackMsg({ type, text });
@@ -88,10 +102,13 @@ export default function AdminProductsPage() {
   }, [filteredProducts, safePage, pageSize]);
 
   const openAddModal = () => {
+    const firstCat = topLevelCategories[0] || categories[0];
     setForm({
       name: "",
-      category: categories[0]?.name || "Fruits & Vegetables",
-      categorySlug: categories[0]?.slug || "fruits-vegetables",
+      category: firstCat?.name || "Fruits & Vegetables",
+      categorySlug: firstCat?.slug || "fruits-vegetables",
+      subcategoryName: "",
+      subcategorySlug: "",
       price: 2000,
       unit: "1 kg",
       origin: "Musanze, Rwanda",
@@ -109,6 +126,8 @@ export default function AdminProductsPage() {
       name: p.name,
       category: p.category,
       categorySlug: p.categorySlug,
+      subcategoryName: p.subcategoryName || "",
+      subcategorySlug: p.subcategorySlug || "",
       price: p.price,
       unit: p.unit,
       origin: p.origin,
@@ -144,6 +163,8 @@ export default function AdminProductsPage() {
           category: form.category,
           categoryName: form.category,
           categorySlug: form.categorySlug,
+          subcategoryName: form.subcategoryName || null,
+          subcategorySlug: form.subcategorySlug || null,
           price: Number(form.price),
           priceDisplay: formatRWF(Number(form.price)),
           unit: form.unit.trim(),
@@ -160,6 +181,8 @@ export default function AdminProductsPage() {
           category: form.category,
           categoryName: form.category,
           categorySlug: form.categorySlug,
+          subcategoryName: form.subcategoryName || null,
+          subcategorySlug: form.subcategorySlug || null,
           price: Number(form.price),
           priceDisplay: formatRWF(Number(form.price)),
           rating: 4.8,
@@ -613,16 +636,18 @@ export default function AdminProductsPage() {
                   <select
                     value={form.categorySlug}
                     onChange={(e) => {
-                      const c = categories.find((cat) => cat.slug === e.target.value);
+                      const c = topLevelCategories.find((cat) => cat.slug === e.target.value);
                       setForm({
                         ...form,
                         categorySlug: e.target.value,
                         category: c?.name || "Fruits & Vegetables",
+                        subcategorySlug: "",
+                        subcategoryName: "",
                       });
                     }}
                     style={inp}
                   >
-                    {categories.map((c) => (
+                    {topLevelCategories.map((c) => (
                       <option key={c.id} value={c.slug}>
                         {c.name}
                       </option>
@@ -643,6 +668,31 @@ export default function AdminProductsPage() {
                   />
                 </div>
               </div>
+
+              {availableSubcategories.length > 0 && (
+                <div>
+                  <label style={lbl}>Subcategory (Optional)</label>
+                  <select
+                    value={form.subcategorySlug}
+                    onChange={(e) => {
+                      const sub = availableSubcategories.find((s) => s.slug === e.target.value);
+                      setForm({
+                        ...form,
+                        subcategorySlug: e.target.value,
+                        subcategoryName: sub?.name || "",
+                      });
+                    }}
+                    style={inp}
+                  >
+                    <option value="">None (General {form.category})</option>
+                    {availableSubcategories.map((sub) => (
+                      <option key={sub.id} value={sub.slug}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <div>
