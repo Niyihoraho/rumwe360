@@ -5,8 +5,38 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+function normalizeDatabaseUrl(raw: string | undefined): string {
+  if (!raw) return "";
+  let value = raw.trim();
+  if (value.startsWith("DATABASE_URL=")) {
+    value = value.slice("DATABASE_URL=".length).trim();
+  }
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
+const rawDatabaseUrl = process.env.DATABASE_URL;
+const normalizedDatabaseUrl = normalizeDatabaseUrl(rawDatabaseUrl);
+
+if (!normalizedDatabaseUrl) {
+  console.error("[prisma] DATABASE_URL is missing or empty in the current environment.");
+} else if (!/^postgres(ql)?:\/\//i.test(normalizedDatabaseUrl)) {
+  console.error(
+    "[prisma] DATABASE_URL does not start with postgres:// or postgresql:// (length=" +
+      normalizedDatabaseUrl.length +
+      ", rawStartsWithQuote=" +
+      /^['"]/.test((rawDatabaseUrl || "").trim()) +
+      ")."
+  );
+}
+
 const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL || "",
+  connectionString: normalizedDatabaseUrl,
 });
 
 export const prisma: PrismaClient =
@@ -22,7 +52,7 @@ if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
  * Checks whether the PostgreSQL database connection is alive.
  */
 export async function isDatabaseConnected(): Promise<boolean> {
-  if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes("localhost:5432/rumwe360")) {
+  if (!normalizedDatabaseUrl || normalizedDatabaseUrl.includes("localhost:5432/rumwe360")) {
     // If using the placeholder default, check safely
     try {
       await prisma.$queryRaw`SELECT 1`;

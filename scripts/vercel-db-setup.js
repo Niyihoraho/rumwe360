@@ -2,6 +2,19 @@ const { execSync } = require("child_process");
 const { PrismaClient } = require("@prisma/client");
 const { PrismaPg } = require("@prisma/adapter-pg");
 
+function normalizeDatabaseUrl(raw) {
+  if (!raw) return "";
+  let value = String(raw).trim();
+  value = value.replace(/^(DATABASE_URL|DIRECT_URL)=/, "").trim();
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
 function toSupabaseSessionPooler(rawUrl) {
   if (!rawUrl) return null;
   try {
@@ -211,8 +224,8 @@ async function main() {
     return;
   }
 
-  const dbUrl = process.env.DATABASE_URL;
-  const directUrl = process.env.DIRECT_URL;
+  const dbUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
+  const directUrl = normalizeDatabaseUrl(process.env.DIRECT_URL);
 
   if (!dbUrl && !directUrl) {
     console.warn("[vercel-db-setup] No DATABASE_URL or DIRECT_URL set; skipping DB setup.");
