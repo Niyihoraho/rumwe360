@@ -25,6 +25,7 @@ const CREATE_TABLE_STATEMENTS = [
     "description" TEXT,
     "image" TEXT NOT NULL,
     "bg" TEXT DEFAULT '#f0fdf4',
+    "parentId" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "Category_pkey" PRIMARY KEY ("id")
@@ -35,6 +36,8 @@ const CREATE_TABLE_STATEMENTS = [
     "categoryId" INTEGER,
     "categorySlug" TEXT NOT NULL,
     "categoryName" TEXT NOT NULL,
+    "subcategorySlug" TEXT,
+    "subcategoryName" TEXT,
     "price" DOUBLE PRECISION NOT NULL,
     "priceDisplay" TEXT NOT NULL,
     "rating" DOUBLE PRECISION NOT NULL DEFAULT 4.8,
@@ -123,10 +126,18 @@ const CREATE_TABLE_STATEMENTS = [
   )`,
 ];
 
+const ALTER_TABLE_STATEMENTS = [
+  `ALTER TABLE "Category" ADD COLUMN IF NOT EXISTS "parentId" INTEGER`,
+  `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "subcategorySlug" TEXT`,
+  `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "subcategoryName" TEXT`,
+];
+
 const CREATE_INDEX_STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "Category_name_key" ON "Category"("name")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Category_slug_key" ON "Category"("slug")`,
+  `CREATE INDEX IF NOT EXISTS "Category_parentId_idx" ON "Category"("parentId")`,
   `CREATE INDEX IF NOT EXISTS "Product_categorySlug_idx" ON "Product"("categorySlug")`,
+  `CREATE INDEX IF NOT EXISTS "Product_subcategorySlug_idx" ON "Product"("subcategorySlug")`,
   `CREATE INDEX IF NOT EXISTS "Product_categoryId_idx" ON "Product"("categoryId")`,
   `CREATE INDEX IF NOT EXISTS "Product_featured_idx" ON "Product"("featured")`,
   `CREATE INDEX IF NOT EXISTS "Product_fresh_idx" ON "Product"("fresh")`,
@@ -152,6 +163,10 @@ const CREATE_INDEX_STATEMENTS = [
 
 const FOREIGN_KEYS = [
   {
+    name: "Category_parentId_fkey",
+    sql: `ALTER TABLE "Category" ADD CONSTRAINT "Category_parentId_fkey" FOREIGN KEY ("parentId") REFERENCES "Category"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+  },
+  {
     name: "Product_categoryId_fkey",
     sql: `ALTER TABLE "Product" ADD CONSTRAINT "Product_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
   },
@@ -171,6 +186,9 @@ const FOREIGN_KEYS = [
 
 async function ensureSchema(prisma) {
   for (const sql of CREATE_TABLE_STATEMENTS) {
+    await prisma.$executeRawUnsafe(sql);
+  }
+  for (const sql of ALTER_TABLE_STATEMENTS) {
     await prisma.$executeRawUnsafe(sql);
   }
   for (const sql of CREATE_INDEX_STATEMENTS) {
