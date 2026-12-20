@@ -5,18 +5,39 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL || "",
-});
+function resolveRuntimeDatabaseUrl(rawUrl: string): string {
+  if (!rawUrl) return "";
+  try {
+    const parsed = new URL(rawUrl);
+    // Supabase session pooler (port 5432) caps total clients at 15, which Vercel
+    // serverless instances exhaust quickly. Use transaction pooler (port 6543) at runtime.
+    if (parsed.hostname.includes("pooler.supabase.com") && (parsed.port === "5432" || !parsed.port)) {
+      parsed.port = "6543";
+      return parsed.toString();
+    }
+  } catch {
+    // Fall back to the original string if it is not a parseable URL
+  }
+  return rawUrl;
+}
 
-export const prisma: PrismaClient =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+function createPrismaClient(): PrismaClient {
+  const connectionString = resolveRuntimeDatabaseUrl(process.env.DATABASE_URL || "");
+  const adapter = new PrismaPg({
+    connectionString,
+    max: process.env.VERCEL ? 3 : 5,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
+  });
+
+  return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+export const prisma: PrismaClient = globalForPrisma.prisma ?? createPrismaClient();
+globalForPrisma.prisma = prisma;
 
 /**
  * Checks whether the PostgreSQL database connection is alive.
