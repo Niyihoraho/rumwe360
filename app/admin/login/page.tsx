@@ -37,7 +37,11 @@ function LoginForm() {
       });
 
       if (!res || res.error) {
-        setError("Invalid admin email or password. Please verify your credentials.");
+        if (res?.error && res.error !== "CredentialsSignin") {
+          setError(`Authentication error (${res.error}). Check server logs.`);
+        } else {
+          setError("Invalid admin email or password. Please verify your credentials.");
+        }
       } else {
         router.push(callbackUrl);
         router.refresh();

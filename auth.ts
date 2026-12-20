@@ -27,51 +27,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const plainPassword = String(credentials.password);
 
         try {
-          // 1. Search database for AdminUser
-          let user = await prisma.adminUser.findUnique({
+          const user = await prisma.adminUser.findUnique({
             where: { email },
           });
 
-          // 2. Fallback check for initial environment admin setup (only when env vars are configured)
-          const envAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-          const envAdminPassword = process.env.ADMIN_PASSWORD;
-
-          if (!user && envAdminEmail && envAdminPassword && email === envAdminEmail) {
-            if (plainPassword === envAdminPassword) {
-              const hashedPassword = await bcrypt.hash(plainPassword, 10);
-              user = await prisma.adminUser.create({
-                data: {
-                  email,
-                  name: "Rumwe360 Administrator",
-                  password: hashedPassword,
-                  role: "admin",
-                },
-              });
-            }
-          }
-
           if (!user) {
+            console.warn("[Auth] Admin login failed: no AdminUser found for", email);
             return null;
           }
 
-          // 3. Verify bcrypt password hash
           const isMatch = await bcrypt.compare(plainPassword, user.password);
-
-          // If bcrypt doesn't match directly, check for plain-text fallback and upgrade to bcrypt
           if (!isMatch) {
-            if (user.password === plainPassword) {
-              const upgradedHash = await bcrypt.hash(plainPassword, 10);
-              await prisma.adminUser.update({
-                where: { id: user.id },
-                data: { password: upgradedHash },
-              });
-              return {
-                id: String(user.id),
-                name: user.name || "Rumwe360 Administrator",
-                email: user.email,
-                role: user.role,
-              };
-            }
+            console.warn("[Auth] Admin login failed: password mismatch for", email);
             return null;
           }
 
