@@ -50,7 +50,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           };
         } catch (error) {
           console.error("[Auth] Database authorize error:", error);
-          throw error;
+          return null;
         }
       },
     }),
