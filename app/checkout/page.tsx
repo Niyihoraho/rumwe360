@@ -67,8 +67,7 @@ export default function CheckoutPage() {
     const e: Record<string, string> = {};
     if (!shipping.firstName.trim()) e.firstName = "First name is required";
     if (!shipping.lastName.trim()) e.lastName = "Last name is required";
-    if (!shipping.email.includes("@")) e.email = "Valid email is required";
-    if (shipping.phone.length < 10) e.phone = "Valid Rwanda phone number (e.g. 0788123456) required";
+    if (shipping.phone.trim().length < 10) e.phone = "Valid Rwanda phone number (e.g. 0788123456) required";
     if (!shipping.address.trim()) e.address = "Street address or house number is required";
     if (!shipping.district) e.district = "Please select a district in Kigali";
     setErrors(e);
