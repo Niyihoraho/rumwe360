@@ -268,7 +268,8 @@ export default function AdminOrdersPage() {
 
       {/* Orders Table */}
       <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
+        <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+        <table style={{ width: "100%", minWidth: 1080, borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
           <thead>
             <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0", color: "#64748b", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
               <th style={{ padding: "12px 16px" }}>Order ID</th>
@@ -333,8 +334,8 @@ export default function AdminOrdersPage() {
                         {order.status}
                       </span>
                     </td>
-                    <td style={{ padding: "16px" }}>
-                      <div style={{ display: "flex", gap: 8 }}>
+                    <td style={{ padding: "16px", whiteSpace: "nowrap" }}>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "nowrap" }}>
                         <button
                           onClick={() => setSelectedOrder(order)}
                           style={{
@@ -373,6 +374,7 @@ export default function AdminOrdersPage() {
             )}
           </tbody>
         </table>
+        </div>
 
         {/* Pagination Footer */}
         {filteredOrders.length > 0 && (

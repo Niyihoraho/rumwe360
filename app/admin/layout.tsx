@@ -239,7 +239,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Content Body */}
-        <main style={{ flex: 1, padding: "32px", overflowY: "auto" }}>
+        <main style={{ flex: 1, padding: "32px", overflowY: "auto", minWidth: 0 }}>
           {children}
         </main>
       </div>
