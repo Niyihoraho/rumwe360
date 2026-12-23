@@ -660,25 +660,11 @@ export default function CheckoutPage() {
 
             <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
               <Link
-                href={`/track-order?id=${createdOrder.id}`}
+                href="/shop"
                 style={{
                   background: "#1a5c2a",
                   color: "white",
                   padding: "13px 28px",
-                  borderRadius: 8,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  textDecoration: "none",
-                }}
-              >
-                Track My Order →
-              </Link>
-              <Link
-                href="/shop"
-                style={{
-                  background: "#f0f0f0",
-                  color: "#1a1a1a",
-                  padding: "13px 24px",
                   borderRadius: 8,
                   fontSize: 14,
                   fontWeight: 700,

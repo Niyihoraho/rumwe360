@@ -68,9 +68,8 @@ function getTransporter(): Transporter | null {
 /**
  * HTML Template for Customer Order Confirmation
  */
-function renderCustomerOrderEmail(order: OrderEmailPayload, appUrl: string): string {
+function renderCustomerOrderEmail(order: OrderEmailPayload): string {
   const customerName = `${order.customer.firstName} ${order.customer.lastName}`;
-  const trackUrl = `${appUrl}/track-order?id=${encodeURIComponent(order.id)}`;
 
   const itemsHtml = order.items
     .map(
@@ -213,18 +212,6 @@ function renderCustomerOrderEmail(order: OrderEmailPayload, appUrl: string): str
                   </tr>
                 </tfoot>
               </table>
-            </td>
-          </tr>
-
-          <!-- Track Order CTA -->
-          <tr>
-            <td style="padding: 0 32px 36px 32px; text-align: center;">
-              <a href="${trackUrl}" style="display: inline-block; background-color: #1a5c2a; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-size: 15px; font-weight: 800; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(26,92,42,0.25);">
-                Track Live Order Status →
-              </a>
-              <p style="margin: 12px 0 0 0; font-size: 12px; color: #94a3b8;">
-                You can also track anytime at <code>${appUrl}/track-order</code> using your phone number or order ID.
-              </p>
             </td>
           </tr>
 
@@ -492,7 +479,7 @@ export async function sendOrderEmails(order: OrderEmailPayload): Promise<{
         from: fromAddress,
         to: order.customer.email,
         subject: `Your Rumwe360 Kigali Order Confirmation (${order.id})`,
-        html: renderCustomerOrderEmail(order, appUrl),
+        html: renderCustomerOrderEmail(order),
       });
       results.customerSent = true;
       console.log(`[Mail] Customer confirmation sent successfully to ${order.customer.email}`);
