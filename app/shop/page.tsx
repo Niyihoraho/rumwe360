@@ -204,7 +204,7 @@ function ProductCard({ product }: { product: Product }) {
 function ShopContent({ initialQuery, initialCategory }: { initialQuery: string; initialCategory: string }) {
   const router = useRouter();
 
-  const { products, categories } = useStore();
+  const { products, categories, wishlist } = useStore();
 
   const [search, setSearch] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
@@ -265,10 +265,22 @@ function ShopContent({ initialQuery, initialCategory }: { initialQuery: string; 
       list.sort((a, b) => b.price - a.price);
     } else if (sortBy === "rating") {
       list.sort((a, b) => b.rating - a.rating);
+    } else {
+      // Keep saved/wishlisted products at the top by default
+      list.sort((a, b) => {
+        const aSaved = wishlist.includes(a.id);
+        const bSaved = wishlist.includes(b.id);
+        if (aSaved && !bSaved) return -1;
+        if (!aSaved && bSaved) return 1;
+        if (aSaved && bSaved) {
+          return wishlist.indexOf(b.id) - wishlist.indexOf(a.id);
+        }
+        return 0;
+      });
     }
 
     return list;
-  }, [products, search, selectedCategory, selectedSubcategory, freshOnly, priceRange, sortBy]);
+  }, [products, wishlist, search, selectedCategory, selectedSubcategory, freshOnly, priceRange, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / itemsPerPage));
   const safeCurrentPage = Math.min(currentPage, totalPages);

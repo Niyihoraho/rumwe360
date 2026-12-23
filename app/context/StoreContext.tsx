@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from "react";
+import { useSession } from "next-auth/react";
 
 export type Product = {
   id: number;
@@ -123,6 +124,10 @@ type StoreContextType = {
 const StoreContext = createContext<StoreContextType | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const { data: session, status: sessionStatus } = useSession();
+  const userEmail = session?.user?.email?.trim().toLowerCase() || null;
+  const syncedEmailRef = useRef<string | null>(null);
+
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -220,13 +225,78 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart([]);
   }, []);
 
+  // ─── Sync wishlist with DB when user signs in ───────────────────────────────
+
+  useEffect(() => {
+    if (!hydrated || sessionStatus === "loading") return;
+
+    if (!userEmail) {
+      syncedEmailRef.current = null;
+      return;
+    }
+
+    if (syncedEmailRef.current === userEmail) return;
+    syncedEmailRef.current = userEmail;
+
+    const syncWishlist = async () => {
+      try {
+        let localIds: number[] = [];
+        try {
+          const raw = localStorage.getItem("rumwe360_wishlist");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) localIds = parsed;
+          }
+        } catch (_) {}
+
+        const res =
+          localIds.length > 0
+            ? await fetch("/api/wishlist", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "sync", productIds: localIds }),
+              })
+            : await fetch("/api/wishlist");
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.wishlist)) {
+            setWishlist(data.wishlist);
+          }
+        }
+      } catch (e) {
+        console.error("Wishlist sync error:", e);
+      }
+    };
+
+    syncWishlist();
+  }, [hydrated, sessionStatus, userEmail]);
+
   // ─── Wishlist ─────────────────────────────────────────────────────────────────
 
-  const toggleWishlist = useCallback((productId: number) => {
-    setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-  }, []);
+  const toggleWishlist = useCallback(
+    (productId: number) => {
+      setWishlist((prev) =>
+        prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+      );
+
+      if (userEmail) {
+        fetch("/api/wishlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data?.success && Array.isArray(data.wishlist)) {
+              setWishlist(data.wishlist);
+            }
+          })
+          .catch((e) => console.error("toggleWishlist sync error:", e));
+      }
+    },
+    [userEmail]
+  );
 
   const isWishlisted = useCallback((productId: number) => wishlist.includes(productId), [wishlist]);
 

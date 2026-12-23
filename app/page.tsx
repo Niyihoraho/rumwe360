@@ -345,7 +345,18 @@ function ProductCard({ product }: { product: Product }) {
 }
 
 function FeaturedProducts() {
-  const { products } = useStore();
+  const { products, wishlist } = useStore();
+
+  const sortedProducts = [...products].sort((a, b) => {
+    const aSaved = wishlist.includes(a.id);
+    const bSaved = wishlist.includes(b.id);
+    if (aSaved && !bSaved) return -1;
+    if (!aSaved && bSaved) return 1;
+    if (aSaved && bSaved) {
+      return wishlist.indexOf(b.id) - wishlist.indexOf(a.id);
+    }
+    return 0;
+  });
 
   return (
     <section id="featured-products" className="rw-container" style={{ marginBottom: 48 }}>
@@ -373,7 +384,7 @@ function FeaturedProducts() {
       </div>
 
       <div className="rw-product-grid">
-        {products.slice(0, 10).map((product) => (
+        {sortedProducts.slice(0, 10).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>

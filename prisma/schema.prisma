@@ -48,6 +48,7 @@ model Product {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   orderItems   OrderItem[]
+  savedBy      SavedProduct[]
 
   @@index([categorySlug])
   @@index([subcategorySlug])
@@ -159,5 +160,17 @@ model AdminUser {
 
   @@index([resetToken])
   @@index([resetCode])
+}
+
+model SavedProduct {
+  id        Int      @id @default(autoincrement())
+  userEmail String
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userEmail, productId])
+  @@index([userEmail])
+  @@index([productId])
 }
 
