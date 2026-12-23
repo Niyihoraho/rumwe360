@@ -107,7 +107,7 @@ function LoginForm() {
               textTransform: "uppercase",
             }}
           >
-            Operations & Catalog Admin
+
           </div>
           <h1
             style={{
@@ -243,7 +243,7 @@ function LoginForm() {
                       textDecoration: "underline",
                     }}
                   >
-                    Forgot Password?
+
                   </Link>
                   <button
                     type="button"
