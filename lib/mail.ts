@@ -355,7 +355,7 @@ function renderAdminOrderEmail(order: OrderEmailPayload, appUrl: string): string
                         🔴 MomoPay Verification Instructions
                       </p>
                       <p style="margin: 0; font-size: 13px; color: #1e293b; line-height: 1.45;">
-                        Merchant Code: <strong>53533 (Inzovu Supermarket)</strong> • USSD: <code>*182*8*1*53533#</code><br/>
+                        Merchant Code: <strong>00000 (Inzovu Supermarket)</strong> • USSD: <code>*182*8*1*00000#</code><br/>
                         Payer Phone: <strong>${order.customer.phone}</strong> • Total Due: <strong style="color: #dc2626;">${formatRWF(order.total)}</strong>
                       </p>
                     </div>
@@ -444,8 +444,9 @@ export async function sendOrderEmails(order: OrderEmailPayload): Promise<{
 }> {
   const mailer = getTransporter();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const fromAddress = process.env.SMTP_FROM || `"Rumwe360 Kigali" <${process.env.SMTP_USER || "orders@rumwe360.rw"}>`;
-  const primaryAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || "admin@rumwe360.rw";
+  const rawFrom = (process.env.SMTP_FROM || "").replace(/\\"/g, '"').replace(/\\\\/g, "").trim();
+  const fromAddress = rawFrom || `Rumwe360 Kigali <${process.env.SMTP_USER || "rumwe360@gmail.com"}>`;
+  const primaryAdminEmail = (process.env.ADMIN_EMAIL || process.env.SMTP_USER || "rumwe360@gmail.com").trim().toLowerCase();
 
   const adminRecipients: string[] = [];
   if (primaryAdminEmail && primaryAdminEmail.includes("@")) {
@@ -459,12 +460,15 @@ export async function sendOrderEmails(order: OrderEmailPayload): Promise<{
     if (connected) {
       const dbAdmins = await prisma.adminUser.findMany({ select: { email: true } });
       for (const a of dbAdmins) {
-        if (a.email && a.email.includes("@") && !adminRecipients.includes(a.email)) {
-          adminRecipients.push(a.email);
+        const normalized = a.email?.trim().toLowerCase();
+        if (normalized && normalized.includes("@") && !adminRecipients.includes(normalized)) {
+          adminRecipients.push(normalized);
         }
       }
     }
-  } catch (_) {}
+  } catch (dbErr: any) {
+    console.error("[Mail] Failed to load AdminUser emails from DB:", dbErr?.message);
+  }
 
   if (!mailer) {
     console.warn(

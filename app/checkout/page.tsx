@@ -84,7 +84,7 @@ export default function CheckoutPage() {
   };
 
   const copyMomoCode = () => {
-    navigator.clipboard.writeText("*182*8*1*53533#");
+    navigator.clipboard.writeText("*182*8*1*00000#");
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2500);
   };
@@ -95,10 +95,9 @@ export default function CheckoutPage() {
 
     try {
       const payerInfo = payment.momoNumber ? `Payer: ${payment.momoNumber}` : `Phone: ${shipping.phone}`;
-      const refInfo = payment.momoRef ? ` | MoMo TxID: ${payment.momoRef.trim()}` : "";
       const finalNote = shipping.deliveryNote
-        ? `${shipping.deliveryNote} [MomoPay 53533 (${payerInfo}${refInfo})]`
-        : `[MomoPay 53533 (${payerInfo}${refInfo})]`;
+        ? `${shipping.deliveryNote} [MomoPay 00000 (${payerInfo})]`
+        : `[MomoPay 00000 (${payerInfo})]`;
 
       const newOrder = await placeOrder({
         customer: {
@@ -106,7 +105,7 @@ export default function CheckoutPage() {
           lastName: shipping.lastName,
           email: shipping.email,
           phone: shipping.phone,
-          address: `${shipping.address}, ${shipping.sector}`,
+          address: shipping.address,
           city: shipping.city,
           district: shipping.district,
           deliveryNote: finalNote,
@@ -121,7 +120,7 @@ export default function CheckoutPage() {
         subtotal,
         deliveryFee,
         total,
-        paymentMethod: "MomoPay (53533 - Inzovu Supermarket)",
+        paymentMethod: "MomoPay (00000 - Inzovu Supermarket)",
         paymentStatus: "Paid",
       });
 
@@ -292,35 +291,6 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                <div className="rw-grid-3" style={{ marginBottom: 16 }}>
-                  <div>
-                    <label style={lbl}>City</label>
-                    <input type="text" readOnly value="Kigali" style={{ ...inp(), background: "#f0f0f0", color: "#666" }} />
-                  </div>
-                  <div>
-                    <label style={lbl}>District *</label>
-                    <select
-                      value={shipping.district}
-                      onChange={(e) => setShipping({ ...shipping, district: e.target.value })}
-                      style={inp()}
-                    >
-                      <option value="Gasabo">Gasabo</option>
-                      <option value="Kicukiro">Kicukiro</option>
-                      <option value="Nyarugenge">Nyarugenge</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style={lbl}>Sector / Area</label>
-                    <input
-                      type="text"
-                      value={shipping.sector}
-                      onChange={(e) => setShipping({ ...shipping, sector: e.target.value })}
-                      style={inp()}
-                      placeholder="e.g. Kimironko, Remera..."
-                    />
-                  </div>
-                </div>
-
                 <div style={{ marginBottom: 16 }}>
                   <label style={lbl}>Street Address & House / Gate Number *</label>
                   <input
@@ -466,7 +436,7 @@ export default function CheckoutPage() {
                         lineHeight: 1.5,
                       }}
                     >
-                      Please pay on <strong style={{ color: "#dc2626" }}>53533</strong> (Inzovu Supermarket) to confirm your order.{" "}
+                      Please pay on <strong style={{ color: "#dc2626" }}>00000</strong> (Inzovu Supermarket) to confirm your order.{" "}
                       <span
                         style={{
                           fontFamily: "monospace",
@@ -478,14 +448,14 @@ export default function CheckoutPage() {
                           fontWeight: 800,
                         }}
                       >
-                        *182*8*1*53533#
+                        *182*8*1*00000#
                       </span>
                     </p>
 
                     {/* Quick Dial and Copy actions */}
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
                       <a
-                        href="tel:*182*8*1*53533%23"
+                        href="tel:*182*8*1*00000%23"
                         style={{
                           display: "inline-flex",
                           alignItems: "center",
@@ -518,49 +488,22 @@ export default function CheckoutPage() {
                           cursor: "pointer",
                         }}
                       >
-                        {copiedCode ? "✓ USSD Code Copied!" : "📋 Copy *182*8*1*53533#"}
+                        {copiedCode ? "✓ USSD Code Copied!" : "📋 Copy *182*8*1*00000#"}
                       </button>
                     </div>
 
-                    {/* Customer Instruction Box */}
-                    <div
-                      style={{
-                        background: "#ffffff",
-                        border: "1.5px solid #fed7aa",
-                        borderRadius: 10,
-                        padding: "14px 16px",
-                        marginBottom: 16,
-                      }}
-                    >
-
-                    </div>
-
-                    {/* Optional Payer Phone & MoMo Reference Input */}
-                    <div className="rw-grid-2" style={{ gap: 12 }}>
-                      <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", display: "block", marginBottom: 4 }}>
-                          MoMo Payer Phone Number
-                        </label>
-                        <input
-                          type="tel"
-                          value={payment.momoNumber}
-                          onChange={(e) => setPayment({ ...payment, momoNumber: e.target.value })}
-                          placeholder="0788 123 456"
-                          style={{ ...inp(), height: 38, background: "white" }}
-                        />
-                      </div>
-                      <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", display: "block", marginBottom: 4 }}>
-                          SMS Transaction ID / Ref (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          value={payment.momoRef}
-                          onChange={(e) => setPayment({ ...payment, momoRef: e.target.value })}
-                          placeholder="e.g. 1048291054"
-                          style={{ ...inp(), height: 38, background: "white" }}
-                        />
-                      </div>
+                    {/* Optional Payer Phone Input */}
+                    <div>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: "#475569", display: "block", marginBottom: 4 }}>
+                        MoMo Payer Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        value={payment.momoNumber}
+                        onChange={(e) => setPayment({ ...payment, momoNumber: e.target.value })}
+                        placeholder="0788 123 456"
+                        style={{ ...inp(), height: 38, background: "white" }}
+                      />
                     </div>
                   </div>
                 </div>

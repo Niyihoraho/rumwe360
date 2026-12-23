@@ -326,7 +326,7 @@ export default function AdminOrdersPage() {
                         {order.paymentStatus}
                       </span>
                       <p style={{ fontSize: 11, color: "#dc2626", fontWeight: 700, margin: 0 }}>
-                        {order.paymentMethod?.includes("Momo") ? "🔴 MomoPay (53533)" : order.paymentMethod}
+                        {order.paymentMethod?.includes("Momo") ? "🔴 MomoPay (00000)" : order.paymentMethod}
                       </p>
                     </td>
                     <td style={{ padding: "16px" }}>
@@ -557,7 +557,7 @@ export default function AdminOrdersPage() {
                     🔴 MomoPay Verification:
                   </span>
                   <p style={{ fontSize: 11, color: "#475569", margin: "2px 0 0 0" }}>
-                    Verify payment on merchant code <strong>53533 (Inzovu Supermarket)</strong> from phone <strong>{currentOrder.customer.phone}</strong>
+                    Verify payment on merchant code <strong>00000 (Inzovu Supermarket)</strong> from phone <strong>{currentOrder.customer.phone}</strong>
                   </p>
                 </div>
               </div>

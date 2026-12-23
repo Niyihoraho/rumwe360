@@ -2,39 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [subError, setSubError] = useState("");
-
-  const handleSub = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.includes("@")) return;
-    setSubmitting(true);
-    setSubError("");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (data.success || data.error === "Email already subscribed") {
-        setSubscribed(true);
-        setEmail("");
-      } else {
-        setSubError(data.error || "Failed to subscribe. Please try again.");
-      }
-    } catch {
-      setSubError("Network error. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <footer style={{ background: "#0e3d1a", color: "white" }}>
       <div className="rw-container" style={{ paddingTop: 48, paddingBottom: 32 }}>
@@ -50,83 +19,9 @@ export default function Footer() {
                 style={{ objectFit: "contain", filter: "brightness(0) invert(1)" }}
               />
             </Link>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", lineHeight: 1.7, marginBottom: 24, maxWidth: 320 }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", lineHeight: 1.7, marginBottom: 0, maxWidth: 320 }}>
               Rwanda&apos;s trusted online fresh grocery store. We deliver farm-fresh vegetables, seasonal fruits, dairy, and household essentials straight from local farmers to your Kigali doorstep.
             </p>
-
-            <p style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>Stay updated with weekly farm specials</p>
-            {subscribed ? (
-              <div
-                style={{
-                  background: "rgba(132,204,22,0.15)",
-                  border: "1px solid rgba(132,204,22,0.3)",
-                  borderRadius: 8,
-                  padding: "10px 14px",
-                  fontSize: 13,
-                  color: "#84cc16",
-                  fontWeight: 600,
-                }}
-              >
-                ✓ Murakoze! You are now subscribed to fresh market deals.
-              </div>
-            ) : (
-              <div>
-                <form onSubmit={handleSub} style={{ display: "flex", gap: 8, maxWidth: 360, flexWrap: "wrap" }}>
-                  <input
-                    type="email"
-                    id="newsletter-email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email address"
-                    required
-                    disabled={submitting}
-                    style={{
-                      flex: "1 1 180px",
-                      minWidth: 0,
-                      height: 42,
-                      padding: "0 14px",
-                      borderRadius: 8,
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      background: "rgba(255,255,255,0.08)",
-                      color: "white",
-                      fontSize: 13,
-                      outline: "none",
-                      fontFamily: "inherit",
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = "#84cc16")}
-                    onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.2)")}
-                  />
-                  <button
-                    type="submit"
-                    id="newsletter-submit"
-                    disabled={submitting}
-                    style={{
-                      height: 42,
-                      padding: "0 18px",
-                      background: submitting ? "#4d7c0f" : "#84cc16",
-                      color: "#1a1a1a",
-                      border: "none",
-                      borderRadius: 8,
-                      fontSize: 13,
-                      fontWeight: 700,
-                      cursor: submitting ? "not-allowed" : "pointer",
-                      fontFamily: "inherit",
-                      whiteSpace: "nowrap",
-                      transition: "background 0.15s",
-                    }}
-                    onMouseEnter={(e) => { if (!submitting) e.currentTarget.style.background = "#a3e635"; }}
-                    onMouseLeave={(e) => { if (!submitting) e.currentTarget.style.background = "#84cc16"; }}
-                  >
-                    {submitting ? "Joining..." : "Subscribe"}
-                  </button>
-                </form>
-                {subError && (
-                  <p style={{ margin: "6px 0 0 0", fontSize: 12, color: "#f87171" }}>
-                    {subError}
-                  </p>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Shop Links */}
