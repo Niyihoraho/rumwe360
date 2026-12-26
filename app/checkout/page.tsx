@@ -120,7 +120,7 @@ export default function CheckoutPage() {
         subtotal,
         deliveryFee,
         total,
-        paymentMethod: "MomoPay (00000 - Inzovu Supermarket)",
+        paymentMethod: "MomoPay (00000 - rumwe360 Supermarket)",
         paymentStatus: "Paid",
       });
 
@@ -436,7 +436,7 @@ export default function CheckoutPage() {
                         lineHeight: 1.5,
                       }}
                     >
-                      Please pay on <strong style={{ color: "#dc2626" }}>00000</strong> (Inzovu Supermarket) to confirm your order.{" "}
+                      Please pay on <strong style={{ color: "#dc2626" }}>00000</strong> (rumwe360 Supermarket) to confirm your order.{" "}
                       <span
                         style={{
                           fontFamily: "monospace",

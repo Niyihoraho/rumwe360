@@ -168,13 +168,12 @@ function renderCustomerOrderEmail(order: OrderEmailPayload): string {
                 <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.5;">
                   ${order.customer.address}, ${order.customer.district}, Kigali
                 </p>
-                ${
-                  order.customer.deliveryNote
-                    ? `<p style="margin: 8px 0 0 0; font-size: 12px; color: #b45309; background: #fef3c7; padding: 6px 10px; border-radius: 6px;">
+                ${order.customer.deliveryNote
+      ? `<p style="margin: 8px 0 0 0; font-size: 12px; color: #b45309; background: #fef3c7; padding: 6px 10px; border-radius: 6px;">
                         <strong>Note:</strong> ${order.customer.deliveryNote}
                       </p>`
-                    : ""
-                }
+      : ""
+    }
               </div>
             </td>
           </tr>
@@ -342,20 +341,19 @@ function renderAdminOrderEmail(order: OrderEmailPayload, appUrl: string): string
                         🔴 MomoPay Verification Instructions
                       </p>
                       <p style="margin: 0; font-size: 13px; color: #1e293b; line-height: 1.45;">
-                        Merchant Code: <strong>00000 (Inzovu Supermarket)</strong> • USSD: <code>*182*8*1*00000#</code><br/>
+                        Merchant Code: <strong>00000 (rumwe360 Supermarket)</strong> • USSD: <code>*182*8*1*00000#</code><br/>
                         Payer Phone: <strong>${order.customer.phone}</strong> • Total Due: <strong style="color: #dc2626;">${formatRWF(order.total)}</strong>
                       </p>
                     </div>
                   </td>
                 </tr>
-                ${
-                  order.customer.deliveryNote
-                    ? `<tr>
+                ${order.customer.deliveryNote
+      ? `<tr>
                         <td style="font-size: 13px; color: #b45309; font-weight: 700; padding: 8px 0 4px 0;">Order Note:</td>
                         <td style="font-size: 13px; color: #b45309; padding: 8px 0 4px 0;"><strong>${order.customer.deliveryNote}</strong></td>
                       </tr>`
-                    : ""
-                }
+      : ""
+    }
               </table>
             </td>
           </tr>

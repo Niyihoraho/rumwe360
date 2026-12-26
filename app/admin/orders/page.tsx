@@ -269,111 +269,111 @@ export default function AdminOrdersPage() {
       {/* Orders Table */}
       <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
         <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-        <table style={{ width: "100%", minWidth: 1080, borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
-          <thead>
-            <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0", color: "#64748b", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              <th style={{ padding: "12px 16px" }}>Order ID</th>
-              <th style={{ padding: "12px 16px" }}>Date</th>
-              <th style={{ padding: "12px 16px" }}>Customer</th>
-              <th style={{ padding: "12px 16px" }}>Delivery Location</th>
-              <th style={{ padding: "12px 16px" }}>Items</th>
-              <th style={{ padding: "12px 16px" }}>Total</th>
-              <th style={{ padding: "12px 16px" }}>Payment</th>
-              <th style={{ padding: "12px 16px" }}>Status</th>
-              <th style={{ padding: "12px 16px" }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredOrders.length === 0 ? (
-              <tr>
-                <td colSpan={9} style={{ padding: "48px 16px", textAlign: "center", color: "#64748b" }}>
-                  No orders found matching the filter.
-                </td>
+          <table style={{ width: "100%", minWidth: 1080, borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
+            <thead>
+              <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0", color: "#64748b", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                <th style={{ padding: "12px 16px" }}>Order ID</th>
+                <th style={{ padding: "12px 16px" }}>Date</th>
+                <th style={{ padding: "12px 16px" }}>Customer</th>
+                <th style={{ padding: "12px 16px" }}>Delivery Location</th>
+                <th style={{ padding: "12px 16px" }}>Items</th>
+                <th style={{ padding: "12px 16px" }}>Total</th>
+                <th style={{ padding: "12px 16px" }}>Payment</th>
+                <th style={{ padding: "12px 16px" }}>Status</th>
+                <th style={{ padding: "12px 16px" }}>Actions</th>
               </tr>
-            ) : (
-              paginatedOrders.map((order) => {
-                const sColor = getStatusColor(order.status);
-                return (
-                  <tr key={order.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "16px", fontWeight: 800, color: "#1a5c2a" }}>
-                      {order.id}
-                    </td>
-                    <td style={{ padding: "16px", color: "#64748b", fontSize: 12 }}>
-                      {order.createdAt}
-                    </td>
-                    <td style={{ padding: "16px" }}>
-                      <p style={{ fontWeight: 700, color: "#0f172a", margin: "0 0 2px 0" }}>
-                        {order.customer.firstName} {order.customer.lastName}
-                      </p>
-                      <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
-                        {order.customer.phone}
-                      </p>
-                    </td>
-                    <td style={{ padding: "16px", color: "#334155" }}>
-                      <p style={{ fontWeight: 600, margin: "0 0 2px 0" }}>{order.customer.district}, Kigali</p>
-                      <p style={{ fontSize: 11, color: "#64748b", margin: 0, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {order.customer.address}
-                      </p>
-                    </td>
-                    <td style={{ padding: "16px", color: "#475569" }}>
-                      {order.items.reduce((s, i) => s + i.qty, 0)} items
-                    </td>
-                    <td style={{ padding: "16px", fontWeight: 800, color: "#0f172a" }}>
-                      {formatRWF(order.total)}
-                    </td>
-                    <td style={{ padding: "16px" }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: order.paymentStatus === "Paid" ? "#f0fdf4" : "#fefce8", color: order.paymentStatus === "Paid" ? "#16a34a" : "#ca8a04", display: "inline-block", marginBottom: 2 }}>
-                        {order.paymentStatus}
-                      </span>
-                      <p style={{ fontSize: 11, color: "#dc2626", fontWeight: 700, margin: 0 }}>
-                        {order.paymentMethod?.includes("Momo") ? "🔴 MomoPay (00000)" : order.paymentMethod}
-                      </p>
-                    </td>
-                    <td style={{ padding: "16px" }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 12, background: sColor.bg, color: sColor.color }}>
-                        {order.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px", whiteSpace: "nowrap" }}>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "nowrap" }}>
-                        <button
-                          onClick={() => setSelectedOrder(order)}
-                          style={{
-                            background: "#1a5c2a",
-                            color: "white",
-                            border: "none",
-                            borderRadius: 6,
-                            padding: "6px 12px",
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: "pointer",
-                          }}
-                        >
-                          Inspect & Update
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(order)}
-                          style={{
-                            background: "#fef2f2",
-                            color: "#b91c1c",
-                            border: "1px solid #fecaca",
-                            borderRadius: 6,
-                            padding: "6px 10px",
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: "pointer",
-                          }}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filteredOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={9} style={{ padding: "48px 16px", textAlign: "center", color: "#64748b" }}>
+                    No orders found matching the filter.
+                  </td>
+                </tr>
+              ) : (
+                paginatedOrders.map((order) => {
+                  const sColor = getStatusColor(order.status);
+                  return (
+                    <tr key={order.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                      <td style={{ padding: "16px", fontWeight: 800, color: "#1a5c2a" }}>
+                        {order.id}
+                      </td>
+                      <td style={{ padding: "16px", color: "#64748b", fontSize: 12 }}>
+                        {order.createdAt}
+                      </td>
+                      <td style={{ padding: "16px" }}>
+                        <p style={{ fontWeight: 700, color: "#0f172a", margin: "0 0 2px 0" }}>
+                          {order.customer.firstName} {order.customer.lastName}
+                        </p>
+                        <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
+                          {order.customer.phone}
+                        </p>
+                      </td>
+                      <td style={{ padding: "16px", color: "#334155" }}>
+                        <p style={{ fontWeight: 600, margin: "0 0 2px 0" }}>{order.customer.district}, Kigali</p>
+                        <p style={{ fontSize: 11, color: "#64748b", margin: 0, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {order.customer.address}
+                        </p>
+                      </td>
+                      <td style={{ padding: "16px", color: "#475569" }}>
+                        {order.items.reduce((s, i) => s + i.qty, 0)} items
+                      </td>
+                      <td style={{ padding: "16px", fontWeight: 800, color: "#0f172a" }}>
+                        {formatRWF(order.total)}
+                      </td>
+                      <td style={{ padding: "16px" }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: order.paymentStatus === "Paid" ? "#f0fdf4" : "#fefce8", color: order.paymentStatus === "Paid" ? "#16a34a" : "#ca8a04", display: "inline-block", marginBottom: 2 }}>
+                          {order.paymentStatus}
+                        </span>
+                        <p style={{ fontSize: 11, color: "#dc2626", fontWeight: 700, margin: 0 }}>
+                          {order.paymentMethod?.includes("Momo") ? "🔴 MomoPay (00000)" : order.paymentMethod}
+                        </p>
+                      </td>
+                      <td style={{ padding: "16px" }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 12, background: sColor.bg, color: sColor.color }}>
+                          {order.status}
+                        </span>
+                      </td>
+                      <td style={{ padding: "16px", whiteSpace: "nowrap" }}>
+                        <div style={{ display: "flex", gap: 8, flexWrap: "nowrap" }}>
+                          <button
+                            onClick={() => setSelectedOrder(order)}
+                            style={{
+                              background: "#1a5c2a",
+                              color: "white",
+                              border: "none",
+                              borderRadius: 6,
+                              padding: "6px 12px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: "pointer",
+                            }}
+                          >
+                            Inspect & Update
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget(order)}
+                            style={{
+                              background: "#fef2f2",
+                              color: "#b91c1c",
+                              border: "1px solid #fecaca",
+                              borderRadius: 6,
+                              padding: "6px 10px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              cursor: "pointer",
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
 
         {/* Pagination Footer */}
@@ -557,7 +557,7 @@ export default function AdminOrdersPage() {
                     🔴 MomoPay Verification:
                   </span>
                   <p style={{ fontSize: 11, color: "#475569", margin: "2px 0 0 0" }}>
-                    Verify payment on merchant code <strong>00000 (Inzovu Supermarket)</strong> from phone <strong>{currentOrder.customer.phone}</strong>
+                    Verify payment on merchant code <strong>00000 (rumwe360 Supermarket)</strong> from phone <strong>{currentOrder.customer.phone}</strong>
                   </p>
                 </div>
               </div>
