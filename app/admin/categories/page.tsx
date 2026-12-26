@@ -255,7 +255,7 @@ export default function AdminCategoriesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search categories by name, slug..."
-          style={{ ...inp, width: 280 }}
+          style={{ ...inp, width: "100%", maxWidth: 320, flex: "1 1 200px" }}
         />
 
         <span style={{ fontSize: 13, fontWeight: 700, color: "#64748b" }}>
@@ -265,7 +265,8 @@ export default function AdminCategoriesPage() {
 
       {/* Categories Table */}
       <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
+        <div className="rw-admin-table-wrap">
+        <table style={{ width: "100%", minWidth: 780, borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
           <thead>
             <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0", color: "#64748b", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
               <th style={{ padding: "12px 16px" }}>Category</th>
@@ -339,8 +340,8 @@ export default function AdminCategoriesPage() {
                         {count} items
                       </span>
                     </td>
-                    <td style={{ padding: "14px 16px" }}>
-                      <div style={{ display: "flex", gap: 8 }}>
+                    <td style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "nowrap" }}>
                         <button
                           onClick={() => openEditModal(cat)}
                           style={{
@@ -379,6 +380,7 @@ export default function AdminCategoriesPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Add / Edit Category Modal */}
@@ -490,30 +492,56 @@ export default function AdminCategoriesPage() {
                 folder="rumwe360/categories"
               />
 
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 12, borderTop: "1px solid #f1f5f9", paddingTop: 16 }}>
-                <button
-                  type="button"
-                  onClick={() => setIsFormOpen(false)}
-                  style={{ background: "#f1f5f9", color: "#475569", border: "none", borderRadius: 8, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  style={{
-                    background: "#1a5c2a",
-                    color: "white",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "10px 24px",
-                    fontSize: 13,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    boxShadow: "0 2px 8px rgba(26,92,42,0.25)",
-                  }}
-                >
-                  {editingCategory ? "Save Changes" : "Create Category"}
-                </button>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginTop: 12, borderTop: "1px solid #f1f5f9", paddingTop: 16 }}>
+                <div>
+                  {editingCategory && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = editingCategory;
+                        setIsFormOpen(false);
+                        setDeleteTarget(target);
+                      }}
+                      style={{
+                        background: "#fef2f2",
+                        color: "#b91c1c",
+                        border: "1px solid #fecaca",
+                        borderRadius: 8,
+                        padding: "10px 16px",
+                        fontSize: 13,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Delete {editingCategory.parentId ? "Subcategory" : "Category"}
+                    </button>
+                  )}
+                </div>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setIsFormOpen(false)}
+                    style={{ background: "#f1f5f9", color: "#475569", border: "none", borderRadius: 8, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    style={{
+                      background: "#1a5c2a",
+                      color: "white",
+                      border: "none",
+                      borderRadius: 8,
+                      padding: "10px 24px",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      boxShadow: "0 2px 8px rgba(26,92,42,0.25)",
+                    }}
+                  >
+                    {editingCategory ? "Save Changes" : "Create Category"}
+                  </button>
+                </div>
               </div>
             </form>
           </div>

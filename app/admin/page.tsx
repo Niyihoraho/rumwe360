@@ -45,7 +45,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, marginBottom: 32 }}>
+      <div className="rw-admin-kpi-grid">
         <div style={{ background: "white", borderRadius: 14, padding: "20px", border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 8px 0" }}>
             Total Revenue
@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Quick Action Buttons */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 32 }}>
+      <div className="rw-admin-actions-grid">
         <Link
           href="/admin/orders"
           style={{
@@ -177,8 +177,8 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
+        <div className="rw-admin-table-wrap">
+          <table style={{ width: "100%", minWidth: 780, borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}>
             <thead>
               <tr style={{ borderBottom: "1.5px solid #e2e8f0", color: "#64748b", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 <th style={{ padding: "10px 12px" }}>Order ID</th>

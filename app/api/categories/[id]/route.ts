@@ -183,11 +183,23 @@ export async function DELETE(
         : await prisma.category.findUnique({ where: { slug: id } });
 
       if (existing) {
-        // Unlink products first
-        await prisma.product.updateMany({
-          where: { categoryId: existing.id },
-          data: { categoryId: null },
-        });
+        if (existing.parentId) {
+          // Deleting a subcategory: unlink subcategory fields on products
+          await prisma.product.updateMany({
+            where: { subcategorySlug: existing.slug },
+            data: { subcategorySlug: null, subcategoryName: null },
+          });
+        } else {
+          // Deleting a parent category: unlink products and detach child subcategories
+          await prisma.product.updateMany({
+            where: { categoryId: existing.id },
+            data: { categoryId: null },
+          });
+          await prisma.category.updateMany({
+            where: { parentId: existing.id },
+            data: { parentId: null },
+          });
+        }
 
         await prisma.category.delete({
           where: { id: existing.id },
